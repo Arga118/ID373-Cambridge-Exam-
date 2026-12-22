@@ -5709,27 +5709,146 @@
       if (prevC) prevC.src = state.cambridgeLogo || DEFAULT_CAMBRIDGE_LOGO;
     }
 
+    function compressLogoDataUrl(dataUrl, kind, callback) {
+      const MAX_CHARS = 40000;
+      const img = new Image();
+      img.onload = function () {
+        try {
+          const maxW = kind === "cambridge" ? 420 : 280;
+          const maxH = kind === "cambridge" ? 160 : 280;
+          let w = img.naturalWidth || img.width || maxW;
+          let h = img.naturalHeight || img.height || maxH;
+          const scale = Math.min(1, maxW / w, maxH / h);
+          w = Math.max(1, Math.round(w * scale));
+          h = Math.max(1, Math.round(h * scale));
+
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          // Try WebP first (keeps transparency & small size), then PNG, then JPEG with white bg
+          let out = "";
+          for (const q of [0.85, 0.72, 0.58, 0.45]) {
+            const webp = canvas.toDataURL("image/webp", q);
+            if (webp.startsWith("data:image/webp") && webp.length <= MAX_CHARS) {
+              out = webp;
+              break;
+            }
+          }
+          if (!out) {
+            const png = canvas.toDataURL("image/png");
+            if (png.length <= MAX_CHARS) out = png;
+          }
+          if (!out) {
+            // Downscale further if needed with white background JPEG
+            const w2 = Math.max(1, Math.round(w * 0.75));
+            const h2 = Math.max(1, Math.round(h * 0.75));
+            const c2 = document.createElement("canvas");
+            c2.width = w2;
+            c2.height = h2;
+            const ctx2 = c2.getContext("2d");
+            ctx2.fillStyle = "#ffffff";
+            ctx2.fillRect(0, 0, w2, h2);
+            ctx2.drawImage(img, 0, 0, w2, h2);
+            for (const q of [0.8, 0.65, 0.5]) {
+              const jpg = c2.toDataURL("image/jpeg", q);
+              if (jpg.length <= MAX_CHARS) {
+                out = jpg;
+                break;
+              }
+            }
+          }
+          if (!out) {
+            callback(new Error("Logo is still too large after compression. Try a smaller PNG/JPG."));
+            return;
+          }
+          callback(null, out);
+        } catch (err) {
+          callback(err);
+        }
+      };
+      img.onerror = function () {
+        callback(new Error("Could not decode the selected image file."));
+      };
+      img.src = dataUrl;
+    }
+
     function handleLogoFileUpload(e, kind) {
-      if (!requireAdminAction("change centre logos")) return;
-      const file = e.target.files?.[0];
+      if (!requireAdminAction("change centre logos")) {
+        if (e && e.target) e.target.value = "";
+        return;
+      }
+      const file = e && e.target && e.target.files ? e.target.files[0] : null;
+      if (e && e.target) e.target.value = "";
       if (!file) return;
+      if (file.type && !file.type.startsWith("image/")) {
+        showToast("Please select a valid image file (PNG, JPG, WebP, or SVG).", "error");
+        return;
+      }
+
       const reader = new FileReader();
-      reader.onload = ev => {
-        if (kind === "school") state.schoolLogo = ev.target.result;
-        else state.cambridgeLogo = ev.target.result;
-        savePeriodStateToLocal();
-        applyBrandLogos();
+      reader.onerror = function () {
+        showToast("Failed to read image file.", "error");
+      };
+      reader.onload = function (ev) {
+        const raw = String((ev && ev.target && ev.target.result) || "");
+        if (!raw) {
+          showToast("Empty image file.", "error");
+          return;
+        }
+        const apply = (finalUrl) => {
+          if (kind === "school") state.schoolLogo = finalUrl;
+          else state.cambridgeLogo = finalUrl;
+          savePeriodStateToLocal();
+          applyBrandLogos();
+          showToast((kind === "school" ? "School" : "Cambridge") + " logo updated & syncing!", "success");
+        };
+
+        if (file.type === "image/svg+xml") {
+          if (raw.length <= 40000) {
+            apply(raw);
+          } else {
+            showToast("SVG file is too large for Google Sheets. Try PNG/JPG or a smaller SVG.", "error");
+          }
+          return;
+        }
+
+        if (raw.length <= 38000) {
+          apply(raw);
+          return;
+        }
+
+        compressLogoDataUrl(raw, kind, function (err, compressed) {
+          if (err || !compressed) {
+            showToast((err && err.message) || "Failed to compress logo image.", "error");
+            return;
+          }
+          apply(compressed);
+        });
       };
       reader.readAsDataURL(file);
     }
 
     function handleLogoUrlInput(url, kind) {
       if (!requireAdminAction("change centre logos")) return;
-      if (!url) return;
-      if (kind === "school") state.schoolLogo = url;
-      else state.cambridgeLogo = url;
+      const clean = String(url || "").trim();
+      if (!clean) return;
+      if (!/^(https?:\/\/|data:image\/)/i.test(clean)) {
+        showToast("Paste a valid image URL (https://...) or data:image URL.", "error");
+        return;
+      }
+      if (clean.length > 48000) {
+        showToast("Image URL is too long for Google Sheets.", "error");
+        return;
+      }
+      if (kind === "school") state.schoolLogo = clean;
+      else state.cambridgeLogo = clean;
       savePeriodStateToLocal();
       applyBrandLogos();
+      showToast((kind === "school" ? "School" : "Cambridge") + " logo updated from URL!", "success");
     }
 
     function resetCustomLogo(kind) {
@@ -5738,6 +5857,7 @@
       else state.cambridgeLogo = DEFAULT_CAMBRIDGE_LOGO;
       savePeriodStateToLocal();
       applyBrandLogos();
+      showToast((kind === "school" ? "School" : "Cambridge") + " logo reset to default.", "info");
     }
 
     function openGasPrintOverlay(title, htmlContent, orientation = "portrait") {
