@@ -2497,7 +2497,33 @@
       return ensureDefaultSheetLinked();
     }
 
-    function savePeriodStateToLocal() {
+    let _autoPushTimer = null;
+    let _isApplyingRemotePull = false;
+
+    function updateSyncStatusBadge(text, dotClass) {
+      const syncText = document.getElementById("sync-text");
+      const syncDot = document.getElementById("sync-dot");
+      if (syncText && text) syncText.textContent = text;
+      if (syncDot && dotClass) syncDot.className = "w-2 h-2 rounded-full " + dotClass;
+    }
+
+    function scheduleAutoPushToSheets() {
+      if (_isApplyingRemotePull) return;
+      if (!isAdminUser()) return;
+      const sheetId = getActiveSheetId();
+      if (!sheetId) return;
+      const hasBackend = (IS_GAS_ENV && google.script.run.apiPushAllPeriodData) || Boolean(getGasApiUrl());
+      if (!hasBackend) return;
+
+      updateSyncStatusBadge("Unsaved edits…", "bg-amber-500");
+      if (_autoPushTimer) clearTimeout(_autoPushTimer);
+      _autoPushTimer = setTimeout(() => {
+        _autoPushTimer = null;
+        pushToGoogleSheets(false, true);
+      }, 1500);
+    }
+
+    function savePeriodStateToLocal(skipAutoPush = false) {
       const activeId = state.activeSeriesId || "MAY_JUNE_2027";
       const payload = {
         candidates: state.candidates,
@@ -2515,6 +2541,9 @@
       safeStorage.setItem(`id373_period_data_${activeId}`, JSON.stringify(payload));
       safeStorage.setItem("id373_series_list_v1", JSON.stringify(state.seriesList));
       safeStorage.setItem("id373_active_series_v1", activeId);
+      if (!skipAutoPush) {
+        scheduleAutoPushToSheets();
+      }
     }
 
     function loadPeriodStateFromLocal(seriesId) {
@@ -2671,11 +2700,22 @@
     function syncTeachersToGoogleSheet() {
       if (!isAdminUser()) return;
       const sheetId = getActiveSheetId();
-      if (!IS_GAS_ENV || !sheetId || !google.script.run.apiSyncTeachersSheet) return;
-      google.script.run
-        .withSuccessHandler(() => showToast("Synced Teachers tab to Google Sheet.", "success"))
-        .withFailureHandler(err => showToast("Teachers sync failed: " + (err.message || err), "error"))
-        .apiSyncTeachersSheet(sheetId, state.registeredAccounts, getAuthContext());
+      if (!sheetId) return;
+      if (IS_GAS_ENV && google.script.run.apiSyncTeachersSheet) {
+        google.script.run
+          .withSuccessHandler(() => showToast("Synced Teachers tab to Google Sheet.", "success"))
+          .withFailureHandler(err => showToast("Teachers sync failed: " + (err.message || err), "error"))
+          .apiSyncTeachersSheet(sheetId, state.registeredAccounts, getAuthContext());
+        return;
+      }
+      if (getGasApiUrl()) {
+        gasApiFetch("syncTeachers", { sheetId: sheetId, accounts: state.registeredAccounts, authCtx: getAuthContext() })
+          .then(res => {
+            if (res && res.ok === false) throw new Error(res.message || "Teachers sync failed");
+            showToast("Synced Teachers tab to Google Sheet.", "success");
+          })
+          .catch(err => showToast("Teachers sync failed: " + (err.message || err), "error"));
+      }
     }
 
     const INVIGILATOR_ALLOWED_TABS = ["schedule", "seatplan", "calendar", "guidelines"];
@@ -3331,7 +3371,7 @@
       if (!isAdminUser() && !(target.sheetId && String(target.sheetId).trim())) {
         return showToast("This exam period is not connected to a Google Sheet.", "error");
       }
-      savePeriodStateToLocal();
+      savePeriodStateToLocal(true);
       state.activeSeriesId = seriesId;
       loadPeriodStateFromLocal(seriesId);
       closePeriodPickerScreen();
@@ -3473,7 +3513,7 @@
       if (!isAdminUser() && !(target.sheetId && String(target.sheetId).trim())) {
         return showToast("Invigilators can only open periods connected to a Google Sheet.", "error");
       }
-      savePeriodStateToLocal();
+      savePeriodStateToLocal(true);
       state.activeSeriesId = seriesId;
       loadPeriodStateFromLocal(seriesId);
       refreshSeriesUI();
@@ -3622,31 +3662,44 @@
       };
     }
 
-    function pushToGoogleSheets(notify = false) {
-      if (!requireAdminAction("push changes to Google Sheets")) return;
+    function pushToGoogleSheets(notify = false, isAuto = false) {
+      if (!isAuto && !requireAdminAction("push changes to Google Sheets")) return;
+      if (!isAdminUser()) return;
       const sheetId = getActiveSheetId();
       if (!sheetId) {
         if (notify) showToast("No Google Sheet linked to this period.", "error");
         return;
       }
+      if (_autoPushTimer) { clearTimeout(_autoPushTimer); _autoPushTimer = null; }
+
       if (IS_GAS_ENV && google.script.run.apiPushAllPeriodData) {
+        updateSyncStatusBadge("Syncing to Sheet…", "bg-indigo-500");
         if (notify) showToast("Pushing data to Google Sheets...", "info");
         google.script.run
           .withSuccessHandler(() => {
+            updateSyncStatusBadge("Synced to Sheet ✓", "bg-emerald-500");
             if (notify) showToast("All period data synced to Google Sheets!", "success");
           })
-          .withFailureHandler(err => showToast("Sync push failed: " + (err.message || err), "error"))
+          .withFailureHandler(err => {
+            updateSyncStatusBadge("Sync failed", "bg-rose-500");
+            showToast("Sync push failed: " + (err.message || err), "error");
+          })
           .apiPushAllPeriodData(sheetId, buildSyncPayload(), getAuthContext());
         return;
       }
       if (getGasApiUrl()) {
+        updateSyncStatusBadge("Syncing to Sheet…", "bg-indigo-500");
         if (notify) showToast("Pushing data to Google Sheets...", "info");
         gasApiFetch("push", { sheetId: sheetId, payload: buildSyncPayload(), authCtx: getAuthContext() })
           .then(res => {
             if (res && res.ok === false) throw new Error(res.message || "Push failed");
+            updateSyncStatusBadge("Synced to Sheet ✓", "bg-emerald-500");
             if (notify) showToast("All period data synced to Google Sheets!", "success");
           })
-          .catch(err => showToast("Sync push failed: " + (err.message || err), "error"));
+          .catch(err => {
+            updateSyncStatusBadge("Sync failed", "bg-rose-500");
+            showToast("Sync push failed: " + (err.message || err), "error");
+          });
         return;
       }
       if (notify) showToast("Set your Google Apps Script API URL in Select Exam Period to connect.", "info");
@@ -3673,6 +3726,7 @@
         return;
       }
       const handlePullSuccess = (rawRes) => {
+          _isApplyingRemotePull = true;
           try {
             let res = typeof rawRes === "string" ? JSON.parse(rawRes) : rawRes;
             if (res && res.data && typeof res.data === "object") res = res.data;
@@ -3742,6 +3796,8 @@
             if (notify) showToast(`Pulled ${state.exams.length} exam papers & ${state.candidates.length} candidates from Google Sheets!`, "success");
           } catch (parseErr) {
             showToast("Failed to parse pulled data: " + parseErr.message, "error");
+          } finally {
+            _isApplyingRemotePull = false;
           }
       };
 
