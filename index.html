@@ -2437,6 +2437,28 @@
       return fallbackLabel || dateStr;
     }
 
+    function normalizeExamDateIso(raw) {
+      if (!raw) return "";
+      const s = String(raw).split("T")[0].trim();
+      if (!s) return "";
+      // YYYY-MM-DD or YYYY-M-D or YYYY/M/D
+      let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+      if (m) {
+        return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+      }
+      // DD/MM/YYYY or DD-MM-YYYY
+      m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+      if (m) {
+        return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+      }
+      // Fallback Date.parse (e.g. "Mon, 26 Apr 2027" or "26 Apr 2027")
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+      return s;
+    }
+
     function showToast(message, type = "info") {
       const container = document.getElementById("toast-container");
       if (!container) return;
@@ -2448,6 +2470,7 @@
       const el = document.createElement("div");
       el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs font-bold flex items-center gap-2 transition-all ${colors[type] || colors.info}`;
       el.textContent = message;
+      while (container.children.length >= 4) container.firstElementChild.remove();
       container.appendChild(el);
       setTimeout(() => {
         el.classList.add("opacity-0", "translate-y-2");
@@ -3209,6 +3232,9 @@
       };
     }
 
+    let _isPushInFlight = false;
+    let _pendingAutoPush = false;
+
     function pushToGoogleSheets(notify = false, isAuto = false) {
       if (!isAuto && !requireAdminAction("push changes to Google Sheets")) return;
       if (!isAdminUser()) return;
@@ -3218,35 +3244,45 @@
         return;
       }
       if (_autoPushTimer) { clearTimeout(_autoPushTimer); _autoPushTimer = null; }
+      if (_isPushInFlight) {
+        _pendingAutoPush = true;
+        return;
+      }
+      const finishPush = (ok, errMsg) => {
+        _isPushInFlight = false;
+        if (ok) {
+          updateSyncStatusBadge("Synced to Sheet ✓", "bg-emerald-500");
+          if (notify) showToast("All period data synced to Google Sheets!", "success");
+        } else {
+          updateSyncStatusBadge("Sync failed", "bg-rose-500");
+          showToast("Sync push failed: " + (errMsg || "Unknown error"), "error");
+        }
+        if (_pendingAutoPush) {
+          _pendingAutoPush = false;
+          scheduleAutoPushToSheets();
+        }
+      };
 
       if (IS_GAS_ENV && google.script.run.apiPushAllPeriodData) {
+        _isPushInFlight = true;
         updateSyncStatusBadge("Syncing to Sheet…", "bg-indigo-500");
         if (notify) showToast("Pushing data to Google Sheets...", "info");
         google.script.run
-          .withSuccessHandler(() => {
-            updateSyncStatusBadge("Synced to Sheet ✓", "bg-emerald-500");
-            if (notify) showToast("All period data synced to Google Sheets!", "success");
-          })
-          .withFailureHandler(err => {
-            updateSyncStatusBadge("Sync failed", "bg-rose-500");
-            showToast("Sync push failed: " + (err.message || err), "error");
-          })
+          .withSuccessHandler(() => finishPush(true))
+          .withFailureHandler(err => finishPush(false, err && err.message ? err.message : err))
           .apiPushAllPeriodData(sheetId, buildSyncPayload(), getAuthContext());
         return;
       }
       if (getGasApiUrl()) {
+        _isPushInFlight = true;
         updateSyncStatusBadge("Syncing to Sheet…", "bg-indigo-500");
         if (notify) showToast("Pushing data to Google Sheets...", "info");
         gasApiFetch("push", { sheetId: sheetId, payload: buildSyncPayload(), authCtx: getAuthContext() })
           .then(res => {
             if (res && res.ok === false) throw new Error(res.message || "Push failed");
-            updateSyncStatusBadge("Synced to Sheet ✓", "bg-emerald-500");
-            if (notify) showToast("All period data synced to Google Sheets!", "success");
+            finishPush(true);
           })
-          .catch(err => {
-            updateSyncStatusBadge("Sync failed", "bg-rose-500");
-            showToast("Sync push failed: " + (err.message || err), "error");
-          });
+          .catch(err => finishPush(false, err && err.message ? err.message : err));
         return;
       }
       if (notify) showToast("Set your Google Apps Script API URL in Select Exam Period to connect.", "info");
@@ -3289,7 +3325,7 @@
             const rawExams = res.exams || res.examData || res.schedule;
             if (Array.isArray(rawExams)) {
               state.exams = rawExams.map((ex, i) => {
-                const cleanDate = String(ex.date || "").split("T")[0].trim();
+                const cleanDate = normalizeExamDateIso(ex.date || ex.dateLabel || "");
                 const subKey = ex.subjectKey && SUBJECT_META.some(s => s.key === ex.subjectKey)
                   ? ex.subjectKey
                   : inferSubjectKeyFromCodeOrName(ex.code, ex.subject);
@@ -3402,7 +3438,9 @@
       if (_lucideRaf) return;
       _lucideRaf = requestAnimationFrame(() => {
         _lucideRaf = null;
-        try { lucide.createIcons(); } catch (e) {}
+        try {
+          if (document.querySelector("i[data-lucide]")) lucide.createIcons();
+        } catch (e) {}
       });
     }
 
@@ -4882,13 +4920,23 @@
       const activeExams = state.exams.filter(e => e.take);
       const keysMap = new Map();
       activeExams.forEach(ex => {
-        const k = `${ex.date}_${ex.session}`;
+        const iso = normalizeExamDateIso(ex.date || ex.dateLabel || "");
+        const sess = String(ex.session || "AM").toUpperCase() === "PM" ? "PM" : "AM";
+        const k = `${iso}_${sess}`;
         if (!keysMap.has(k)) {
-          keysMap.set(k, `${formatShortDayDate(ex.date, ex.dateLabel)} (${ex.session})`);
+          keysMap.set(k, `${formatShortDayDate(iso, ex.dateLabel)} (${sess})`);
         }
       });
 
-      const entries = Array.from(keysMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+      const entries = Array.from(keysMap.entries()).sort((a, b) => {
+        const [dA, sA] = a[0].split("_");
+        const [dB, sB] = b[0].split("_");
+        const tA = new Date(dA + "T00:00:00").getTime();
+        const tB = new Date(dB + "T00:00:00").getTime();
+        if (!isNaN(tA) && !isNaN(tB) && tA !== tB) return tA - tB;
+        if (dA !== dB) return dA.localeCompare(dB);
+        return (sA === "AM" ? 0 : 1) - (sB === "AM" ? 0 : 1);
+      });
       const prev = sel.value;
       sel.innerHTML = entries.map(([k, lbl]) => `<option value="${escapeHtml(k)}">${escapeHtml(lbl)}</option>`).join("");
 
@@ -4908,7 +4956,7 @@
       const checklist = document.getElementById("seat-combine-checklist");
       if (!checklist) return;
 
-      const sessionExams = state.exams.filter(e => e.take && e.date === dateStr && e.session === session);
+      const sessionExams = state.exams.filter(e => e.take && normalizeExamDateIso(e.date || e.dateLabel || "") === dateStr && (String(e.session || "AM").toUpperCase() === "PM" ? "PM" : "AM") === session);
       checklist.innerHTML = sessionExams.map(ex => `
         <label class="flex items-center gap-2 p-1.5 hover:bg-slate-50 rounded cursor-pointer text-xs font-semibold">
           <input type="checkbox" value="${ex.id}" class="seat-exam-cb" checked onchange="renderSeatPlan()" />
@@ -5299,7 +5347,10 @@
       const showHolidays = document.getElementById("cal-show-holidays")?.checked !== false;
       const holidaysMap = getAllHolidaysMap();
 
-      const activeExams = state.exams.filter(ex => ex.take && (checkedLevels.length === 0 || checkedLevels.includes(ex.level)));
+      const activeExams = state.exams
+        .filter(ex => ex.take && (checkedLevels.length === 0 || checkedLevels.includes(ex.level)))
+        .map(ex => ({ ...ex, date: normalizeExamDateIso(ex.date || ex.dateLabel || "") }))
+        .filter(ex => /^\d{4}-\d{2}-\d{2}$/.test(ex.date));
 
       if (legendEl) {
         legendEl.innerHTML = SUBJECT_META.map(s => `
@@ -5332,6 +5383,9 @@
         `;
       }
 
+      if (state.calendarMonthFilter !== "ALL" && !sortedMonths.includes(state.calendarMonthFilter)) {
+        state.calendarMonthFilter = "ALL";
+      }
       const monthsToRender = state.calendarMonthFilter === "ALL" ? sortedMonths : sortedMonths.filter(m => m === state.calendarMonthFilter);
       const shortMonthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       const weekHeaders = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
@@ -5353,9 +5407,15 @@
       const diffToMon = dow === 0 ? -6 : 1 - dow;
       startCursor.setDate(startCursor.getDate() + diffToMon);
 
+      if (isNaN(rangeStart.getTime()) || isNaN(rangeEnd.getTime()) || isNaN(startCursor.getTime())) {
+        container.innerHTML = `<div class="py-8 text-center text-xs text-rose-600 font-semibold">Invalid exam date detected. Check your Google Sheet Date column.</div>`;
+        return;
+      }
       const weeks = [];
       const cursor = new Date(startCursor);
-      while (cursor <= rangeEnd || cursor.getDay() !== 1) {
+      let _weekLoopGuard = 0;
+      while ((cursor <= rangeEnd || cursor.getDay() !== 1) && _weekLoopGuard < 60) {
+        _weekLoopGuard++;
         const weekDays = [];
         for (let i = 0; i < 7; i++) {
           weekDays.push(new Date(cursor));
@@ -5395,7 +5455,9 @@
           groupedMap.get(gKey).papers.push(ex);
         });
 
-        return Array.from(groupedMap.values()).map(grp => {
+        return Array.from(groupedMap.values())
+          .sort((a, b) => ((a.session === "AM" ? 0 : 1) - (b.session === "AM" ? 0 : 1)) || String(a.subject).localeCompare(String(b.subject)))
+          .map(grp => {
           window.__calGroupRegistry[grp.gKey] = grp;
           const hex = getSubjectHex(grp.subjectKey);
           const softBg = hexToRgba(hex, 0.10);
@@ -5480,7 +5542,7 @@
                             <span class="truncate text-[10px] font-extrabold">${holidayName ? `🇮🇩 ${escapeHtml(holidayName)}` : ""}</span>
                             <span class="shrink-0">${shortDateBadge}</span>
                           </div>
-                          <div class="space-y-1.5 py-1">
+                          <div class="space-y-1.5 p-1.5 min-h-[64px]">
                             ${weekHasAsLevel ? `
                               <div class="px-1.5 min-h-[54px] space-y-1.5">
                                 ${asHtml}
@@ -6201,16 +6263,25 @@
       function bindTilt(el, maxTilt) {
         if (!el || el.dataset.tiltBound) return;
         el.dataset.tiltBound = "1";
+        let rafPending = false;
+        let lastX = 0, lastY = 0;
         el.addEventListener("mousemove", function (e) {
-          const rect = el.getBoundingClientRect();
-          if (!rect.width || !rect.height) return;
-          const px = (e.clientX - rect.left) / rect.width;
-          const py = (e.clientY - rect.top) / rect.height;
-          el.style.setProperty("--rx", ((0.5 - py) * maxTilt * 2).toFixed(2) + "deg");
-          el.style.setProperty("--ry", ((px - 0.5) * maxTilt * 2).toFixed(2) + "deg");
-          el.style.setProperty("--gx", (px * 100).toFixed(1) + "%");
-          el.style.setProperty("--gy", (py * 100).toFixed(1) + "%");
-        });
+          lastX = e.clientX;
+          lastY = e.clientY;
+          if (rafPending) return;
+          rafPending = true;
+          requestAnimationFrame(function () {
+            rafPending = false;
+            const rect = el.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const px = (lastX - rect.left) / rect.width;
+            const py = (lastY - rect.top) / rect.height;
+            el.style.setProperty("--rx", ((0.5 - py) * maxTilt * 2).toFixed(2) + "deg");
+            el.style.setProperty("--ry", ((px - 0.5) * maxTilt * 2).toFixed(2) + "deg");
+            el.style.setProperty("--gx", (px * 100).toFixed(1) + "%");
+            el.style.setProperty("--gy", (py * 100).toFixed(1) + "%");
+          });
+        }, { passive: true });
         el.addEventListener("mouseleave", function () {
           el.style.setProperty("--rx", "0deg");
           el.style.setProperty("--ry", "0deg");
