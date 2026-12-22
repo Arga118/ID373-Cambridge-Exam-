@@ -7,23 +7,25 @@
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Identity Services -->
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdn.tailwindcss.com" defer></script>
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@latest" defer></script>
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
+    window.addEventListener("DOMContentLoaded", function () {
+      if (typeof tailwind !== "undefined") {
+        tailwind.config = {
+          theme: {
+            extend: {
+              fontFamily: {
+                sans: ['Inter', 'sans-serif'],
+              }
+            }
           }
-        }
+        };
       }
-    };
+    });
   </script>
   <style>
     body {
@@ -164,12 +166,28 @@
       }
     }
   </style>
-  <!-- React 18 (UMD - Zero Build Step for Google Apps Script) -->
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
 
   <!-- Modern 3D, Soft Neumorphic & Glassmorphism CSS3 Design System -->
   <style id="id373-modern-3d-css">
+
+    /* Critical non-CDN layout rules so login/picker always paint instantly */
+    .hidden { display: none !important; }
+    #id373-login-view, #id373-picker-view {
+      position: fixed;
+      inset: 0;
+      overflow-y: auto;
+      padding: 2.5rem 1rem;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    #id373-login-view { z-index: 50; }
+    #id373-picker-view { z-index: 40; }
+    #id373-login-view .max-w-sm { max-width: 24rem; margin-left: auto; margin-right: auto; }
+    #id373-picker-view .max-w-2xl { max-width: 42rem; margin-left: auto; margin-right: auto; }
+    #id373-login-view .rounded-3xl, #id373-picker-view .rounded-3xl { border-radius: 1.5rem; }
+    #id373-login-view .p-6 { padding: 1.5rem; }
+    #id373-login-view button, #id373-picker-view button { box-sizing: border-box; font-family: inherit; }
+
     :root {
       --neo-bg: #eef2f7;
       --neo-surface: #f4f7fb;
@@ -398,8 +416,122 @@
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
-  <!-- ==================== REACT 18 MODERN 3D PORTAL ROOT ==================== -->
-  <div id="react-auth-root" class="no-print"></div>
+  <!-- ==================== MODERN 3D / NEUMORPHIC / GLASS PORTAL ==================== -->
+  <div id="react-auth-root" class="no-print">
+    <!-- VIEW 1: LOGIN PORTAL -->
+    <div id="id373-login-view" class="fixed inset-0 z-50 id373-aurora-bg overflow-y-auto px-4 py-10 sm:py-16">
+      <div class="id373-orb id373-orb-1"></div>
+      <div class="id373-orb id373-orb-2"></div>
+      <div class="id373-orb id373-orb-3"></div>
+      <div class="relative z-10 w-full max-w-sm mx-auto glass-panel rounded-3xl overflow-hidden">
+        <div class="glass-header px-6 py-7 text-center text-white rounded-t-3xl space-y-2.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl glass-pill">
+            <span class="px-2 py-0.5 rounded-lg bg-indigo-500 text-white font-black text-xs shadow">ID373</span>
+            <span class="text-[11px] font-bold tracking-wider text-indigo-100">IPH SCHOOLS 2</span>
+          </div>
+          <h1 class="text-xl font-black tracking-tight">Cambridge Exam Manager</h1>
+        </div>
+
+        <div class="p-6 space-y-3.5">
+          <button
+            type="button"
+            id="portal-btn-invigilator"
+            onclick="portalLoginAsInvigilator()"
+            class="card-3d w-full text-left p-4 rounded-2xl neo-surface border-2 border-white/90 hover:border-emerald-400 flex items-center justify-between gap-3 cursor-pointer"
+          >
+            <div class="flex items-center gap-3.5 min-w-0 relative z-10">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-100 to-emerald-200/80 text-emerald-700 icon-3d-badge flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>
+              </div>
+              <span class="text-base font-black text-slate-900 tracking-tight">Invigilator</span>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 shrink-0 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </button>
+
+          <button
+            type="button"
+            id="portal-btn-admin"
+            onclick="portalShowAdminPassword()"
+            class="card-3d w-full text-left p-4 rounded-2xl neo-surface border-2 border-white/90 hover:border-indigo-400 flex items-center justify-between gap-3 cursor-pointer"
+          >
+            <div class="flex items-center gap-3.5 min-w-0 relative z-10">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-100 to-indigo-200/80 text-indigo-700 icon-3d-badge flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+              </div>
+              <span class="text-base font-black text-slate-900 tracking-tight">Admin</span>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 shrink-0 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          </button>
+
+          <form id="portal-admin-form" onsubmit="event.preventDefault(); portalSubmitAdminPassword();" class="hidden pt-3.5 border-t border-slate-200/80 space-y-3">
+            <div class="space-y-1.5">
+              <label for="portal-admin-pw" class="block text-xs font-extrabold text-slate-700">Admin Password</label>
+              <div class="relative">
+                <input id="portal-admin-pw" type="password" autocomplete="current-password" placeholder="Enter password" class="w-full pl-4 pr-11 py-3 rounded-2xl neo-inset text-sm font-semibold text-slate-900 placeholder:text-slate-400" />
+                <button type="button" onclick="portalTogglePw()" aria-label="Show or hide password" class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-500 hover:text-indigo-600 cursor-pointer">
+                  <svg id="portal-pw-eye" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+            </div>
+            <div id="portal-login-msg" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-bold border bg-rose-50 border-rose-200 text-rose-800"></div>
+            <button type="submit" id="portal-admin-submit" class="w-full neo-btn neo-btn-primary py-3 px-4 text-sm">Sign In as Admin</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: SELECT EXAM PERIOD -->
+    <div id="id373-picker-view" class="fixed inset-0 z-40 hidden id373-aurora-bg overflow-y-auto px-3 py-6 sm:px-6 sm:py-10">
+      <div class="id373-orb id373-orb-1"></div>
+      <div class="id373-orb id373-orb-2"></div>
+      <div class="relative z-10 w-full max-w-2xl mx-auto glass-panel rounded-3xl overflow-hidden">
+        <div class="glass-header px-5 py-4 sm:px-7 text-white rounded-t-3xl flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="px-2 py-0.5 rounded-lg bg-indigo-500 text-white font-black text-xs shadow shrink-0">ID373</span>
+            <h2 class="text-base sm:text-lg font-black tracking-tight">Select Exam Period</h2>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span id="portal-role-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold uppercase tracking-wide bg-amber-400/20 text-amber-200 border-amber-300/40">Admin</span>
+            <button type="button" onclick="logoutGoogleAccount()" class="px-3 py-1.5 rounded-xl glass-pill hover:bg-rose-600/80 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer">
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-7 space-y-5">
+          <div class="flex items-center justify-between gap-3">
+            <h3 id="portal-picker-title" class="text-base font-black text-slate-900">Exam Periods</h3>
+            <button type="button" onclick="fetchGlobalSeriesList(true)" class="neo-btn neo-btn-soft px-3 py-1.5 text-xs">Refresh</button>
+          </div>
+
+          <div id="portal-period-list" class="space-y-3"></div>
+
+          <form id="portal-admin-create-form" onsubmit="event.preventDefault(); portalCreatePeriod();" class="hidden pt-5 border-t border-slate-300/70 space-y-3">
+            <h4 class="text-sm font-extrabold text-slate-900">New Exam Period</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="portal-new-name" type="text" placeholder="e.g. Oct-Nov 2027" class="w-full min-w-0 px-3.5 py-2.5 rounded-2xl neo-inset text-xs font-semibold text-slate-900" />
+              <select id="portal-new-mode" class="w-full min-w-0 px-3.5 py-2.5 rounded-2xl neo-inset text-xs font-semibold text-slate-900">
+                <option value="blank">Blank Sheet</option>
+                <option value="clone">Clone Current Data</option>
+              </select>
+            </div>
+            <button type="submit" id="portal-create-btn" class="w-full neo-btn neo-btn-primary py-3 px-4 text-xs sm:text-sm">Create Exam Period &amp; Google Sheet</button>
+          </form>
+
+          <div id="portal-api-config-box" class="hidden pt-4 border-t border-slate-300/70 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-slate-700">Google Apps Script API URL</span>
+              <span id="portal-api-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">Not Set</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="portal-api-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 min-w-0 px-3.5 py-2 rounded-2xl neo-inset text-xs font-mono text-slate-900" />
+              <button type="button" onclick="portalSaveAndConnectApiUrl()" class="shrink-0 neo-btn neo-btn-soft px-4 py-2 text-xs">Save &amp; Test</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Mobile Header -->
   <header class="lg:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md no-print">
@@ -2040,6 +2172,35 @@
   <script>
     const IS_GAS_ENV = typeof google !== "undefined" && google.script && google.script.run;
     let DEFAULT_SHEET_ID = "1YKc0SARfphllxa8-oNby-pJ0_3hZfTlTla0Liy-Uqns";
+    // Paste your deployed Google Apps Script Web App URL here to auto-connect from GitHub Pages:
+    const DEFAULT_GAS_API_URL = "";
+
+    function getGasApiUrl() {
+      const saved = safeStorage.getItem("id373_gas_api_url_v1") || "";
+      return (saved || DEFAULT_GAS_API_URL || "").trim();
+    }
+
+    function setGasApiUrl(url) {
+      const clean = String(url || "").trim();
+      if (clean) {
+        safeStorage.setItem("id373_gas_api_url_v1", clean);
+      } else {
+        safeStorage.removeItem("id373_gas_api_url_v1");
+      }
+      return clean;
+    }
+
+    async function gasApiFetch(action, body = {}) {
+      const url = getGasApiUrl();
+      if (!url) throw new Error("Apps Script API URL not configured yet.");
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(Object.assign({ action: action }, body))
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status + " from Apps Script API");
+      return await res.json();
+    }
 
     // Safari ITP blocks localStorage inside cross-origin iframes (like Google Sites) and throws SecurityError.
     const memoryStorageFallback = {};
@@ -3000,6 +3161,10 @@
         google.script.run
           .withFailureHandler(() => {})
           .apiSaveSeriesList(state.seriesList, getAuthContext());
+        return;
+      }
+      if (getGasApiUrl()) {
+        gasApiFetch("saveSeriesList", { seriesList: state.seriesList, authCtx: getAuthContext() }).catch(() => {});
       }
     }
 
@@ -3037,31 +3202,50 @@
     }
 
     function fetchGlobalSeriesList(notify = false) {
-      if (!IS_GAS_ENV || !google.script.run.apiGetSeriesList) {
-        if (notify) {
-          renderPeriodPickerScreen();
-          showToast("Showing locally saved exam periods.", "info");
-        }
+      if (IS_GAS_ENV && google.script.run.apiGetSeriesList) {
+        google.script.run
+          .withSuccessHandler(list => {
+            mergeSeriesListFromServer(list);
+            if (notify) showToast("Exam period list refreshed.", "success");
+          })
+          .withFailureHandler(() => {
+            if (notify) showToast("Could not refresh exam period list.", "error");
+          })
+          .apiGetSeriesList();
         return;
       }
-      google.script.run
-        .withSuccessHandler(list => {
-          mergeSeriesListFromServer(list);
-          if (notify) showToast("Exam period list refreshed.", "success");
-        })
-        .withFailureHandler(() => {
-          if (notify) showToast("Could not refresh exam period list.", "error");
-        })
-        .apiGetSeriesList();
+      if (getGasApiUrl()) {
+        gasApiFetch("getSeriesList")
+          .then(res => {
+            if (res && Array.isArray(res.seriesList)) {
+              mergeSeriesListFromServer(res.seriesList);
+              if (notify) showToast("Exam period list refreshed from Google Sheet API.", "success");
+            } else if (res && res.message) {
+              throw new Error(res.message);
+            }
+          })
+          .catch(err => {
+            if (notify) showToast("API refresh failed: " + (err.message || err), "error");
+          });
+        return;
+      }
+      if (notify) {
+        renderPeriodPickerScreen();
+        showToast("Showing locally saved exam periods.", "info");
+      }
     }
 
+    window.__ID373_PENDING_SCREEN__ = window.__ID373_PENDING_SCREEN__ || "login";
+
     function openPeriodPickerScreen() {
+      window.__ID373_PENDING_SCREEN__ = "picker";
       if (window.ID373ReactUI) {
         window.ID373ReactUI.showPeriodPicker();
       }
     }
 
     function closePeriodPickerScreen() {
+      window.__ID373_PENDING_SCREEN__ = "hidden";
       if (window.ID373ReactUI) {
         window.ID373ReactUI.hideAll();
       }
@@ -3445,17 +3629,27 @@
         if (notify) showToast("No Google Sheet linked to this period.", "error");
         return;
       }
-      if (!IS_GAS_ENV || !google.script.run.apiPushAllPeriodData) {
-        if (notify) showToast("Cannot push outside Google Apps Script Web App.", "error");
+      if (IS_GAS_ENV && google.script.run.apiPushAllPeriodData) {
+        if (notify) showToast("Pushing data to Google Sheets...", "info");
+        google.script.run
+          .withSuccessHandler(() => {
+            if (notify) showToast("All period data synced to Google Sheets!", "success");
+          })
+          .withFailureHandler(err => showToast("Sync push failed: " + (err.message || err), "error"))
+          .apiPushAllPeriodData(sheetId, buildSyncPayload(), getAuthContext());
         return;
       }
-      if (notify) showToast("Pushing data to Google Sheets...", "info");
-      google.script.run
-        .withSuccessHandler(() => {
-          if (notify) showToast("All period data synced to Google Sheets!", "success");
-        })
-        .withFailureHandler(err => showToast("Sync push failed: " + (err.message || err), "error"))
-        .apiPushAllPeriodData(sheetId, buildSyncPayload(), getAuthContext());
+      if (getGasApiUrl()) {
+        if (notify) showToast("Pushing data to Google Sheets...", "info");
+        gasApiFetch("push", { sheetId: sheetId, payload: buildSyncPayload(), authCtx: getAuthContext() })
+          .then(res => {
+            if (res && res.ok === false) throw new Error(res.message || "Push failed");
+            if (notify) showToast("All period data synced to Google Sheets!", "success");
+          })
+          .catch(err => showToast("Sync push failed: " + (err.message || err), "error"));
+        return;
+      }
+      if (notify) showToast("Set your Google Apps Script API URL in Select Exam Period to connect.", "info");
     }
 
     function inferSubjectKeyFromCodeOrName(code, subject) {
@@ -3478,13 +3672,7 @@
         if (notify) showToast("No Google Sheet linked to this period.", "error");
         return;
       }
-      if (!IS_GAS_ENV || !google.script.run.apiPullAllPeriodData) {
-        if (notify) showToast("Cannot pull outside Google Apps Script Web App.", "error");
-        return;
-      }
-      if (notify) showToast("Pulling data from Google Sheets...", "info");
-      google.script.run
-        .withSuccessHandler(rawRes => {
+      const handlePullSuccess = (rawRes) => {
           try {
             let res = typeof rawRes === "string" ? JSON.parse(rawRes) : rawRes;
             if (res && res.data && typeof res.data === "object") res = res.data;
@@ -3555,9 +3743,29 @@
           } catch (parseErr) {
             showToast("Failed to parse pulled data: " + parseErr.message, "error");
           }
-        })
-        .withFailureHandler(err => showToast("Pull failed: " + (err && err.message ? err.message : err), "error"))
-        .apiPullAllPeriodData(sheetId, getAuthContext());
+      };
+
+      if (notify) showToast("Pulling data from Google Sheets...", "info");
+
+      if (IS_GAS_ENV && google.script.run.apiPullAllPeriodData) {
+        google.script.run
+          .withSuccessHandler(handlePullSuccess)
+          .withFailureHandler(err => showToast("Pull failed: " + (err && err.message ? err.message : err), "error"))
+          .apiPullAllPeriodData(sheetId, getAuthContext());
+        return;
+      }
+
+      if (getGasApiUrl()) {
+        gasApiFetch("pull", { sheetId: sheetId, authCtx: getAuthContext() })
+          .then(res => {
+            if (res && res.ok === false && res.message) throw new Error(res.message);
+            handlePullSuccess(res);
+          })
+          .catch(err => showToast("Pull failed: " + (err && err.message ? err.message : err), "error"));
+        return;
+      }
+
+      if (notify) showToast("Set your Google Apps Script API URL in Select Exam Period to connect.", "info");
     }
 
     function resetToDefaultData() {
@@ -5999,528 +6207,435 @@
     }
 
     // ==================== INITIALIZATION ====================
+    function id373SetBootMsg(msg) {
+      const el = document.getElementById("boot-login-msg");
+      if (!el) return;
+      if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
+      el.classList.remove("hidden");
+      el.textContent = msg;
+    }
+
+    function id373ToggleBootAdminForm() {
+      const form = document.getElementById("boot-admin-pw-form");
+      if (!form) return;
+      form.classList.remove("hidden");
+      id373SetBootMsg("");
+      document.getElementById("boot-admin-pw-input")?.focus();
+    }
+
+    function id373FallbackInvigilator() {
+      try {
+        document.getElementById("id373-static-boot-login")?.remove();
+        applyUserRoleSession({ email: "", name: "Invigilator", role: "INVIGILATOR" }, true);
+        if (!window.ID373ReactUI) {
+          switchTab("schedule");
+          refreshSeriesUI();
+          refreshAllViews();
+          if (getActiveSheetId()) syncFromGoogleSheets(false);
+        }
+      } catch (e) {
+        console.error("Fallback Invigilator login failed:", e);
+      }
+    }
+
+    function id373FallbackAdminSubmit() {
+      const input = document.getElementById("boot-admin-pw-input");
+      const btn = document.getElementById("boot-admin-submit-btn");
+      const p = input ? input.value : "";
+      if (!p) { id373SetBootMsg("Please enter the Admin password."); return; }
+
+      if (IS_GAS_ENV && google.script.run.apiVerifyAdminPassword) {
+        if (btn) { btn.disabled = true; btn.textContent = "Checking..."; }
+        id373SetBootMsg("");
+        google.script.run
+          .withSuccessHandler(function (res) {
+            if (btn) { btn.disabled = false; btn.textContent = "Sign In as Admin"; }
+            if (res && res.ok) {
+              state.adminSessionPassword = p;
+              document.getElementById("id373-static-boot-login")?.remove();
+              applyUserRoleSession(res.user || { email: "", name: "Exams Officer (Admin)", role: "ADMIN" }, false);
+              if (!window.ID373ReactUI) {
+                switchTab("dashboard");
+                refreshSeriesUI();
+                refreshAllViews();
+                if (getActiveSheetId()) syncFromGoogleSheets(false);
+              }
+            } else {
+              id373SetBootMsg((res && res.message) || "Incorrect Admin password.");
+            }
+          })
+          .withFailureHandler(function (err) {
+            if (btn) { btn.disabled = false; btn.textContent = "Sign In as Admin"; }
+            id373SetBootMsg("Failed: " + (err && err.message ? err.message : err));
+          })
+          .apiVerifyAdminPassword(p);
+      } else if (p === "admin373") {
+        state.adminSessionPassword = p;
+        document.getElementById("id373-static-boot-login")?.remove();
+        applyUserRoleSession({ email: "", name: "Exams Officer (Admin)", role: "ADMIN" }, false);
+        if (!window.ID373ReactUI) {
+          switchTab("dashboard");
+          refreshSeriesUI();
+          refreshAllViews();
+        }
+      } else {
+        id373SetBootMsg("Incorrect Admin password. Please try again.");
+      }
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
-      loadAuthConfig();
-      refreshSeriesUI();
-      refreshAllViews();
-      if (typeof lucide !== "undefined") lucide.createIcons();
+      try { loadAuthConfig(); } catch (e) { console.error("loadAuthConfig error:", e); }
+      try { refreshSeriesUI(); } catch (e) { console.error("refreshSeriesUI error:", e); }
+      try { refreshAllViews(); } catch (e) { console.error("refreshAllViews error:", e); }
+      try { if (typeof lucide !== "undefined") lucide.createIcons(); } catch (e) {}
     });
   </script>
   <script>
-    // ==================== REACT 18 MODERN 3D / NEUMORPHIC / GLASS UI ====================
+    // ==================== INSTANT 3D / NEUMORPHIC / GLASS PORTAL CONTROLLER ====================
     (function () {
-      if (typeof React === "undefined" || typeof ReactDOM === "undefined") {
-        console.warn("React 18 CDN failed to load.");
-        return;
-      }
-      const h = React.createElement;
-      const { useState, useEffect, useCallback, useRef } = React;
-
-      /* Reusable SVG Icon Helper (Crisp, zero DOM-mutation clash with React) */
-      function Icon({ name, className = "w-5 h-5" }) {
-        const paths = {
-          clipboard: [
-            h("rect", { key: 1, x: 8, y: 2, width: 8, height: 4, rx: 1, ry: 1 }),
-            h("path", { key: 2, d: "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" }),
-            h("path", { key: 3, d: "m9 14 2 2 4-4" })
-          ],
-          shield: [
-            h("path", { key: 1, d: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" }),
-            h("path", { key: 2, d: "m9 12 2 2 4-4" })
-          ],
-          lock: [
-            h("rect", { key: 1, x: 3, y: 11, width: 18, height: 11, rx: 2, ry: 2 }),
-            h("path", { key: 2, d: "M7 11V7a5 5 0 0 1 10 0v4" })
-          ],
-          arrowRight: [
-            h("path", { key: 1, d: "M5 12h14" }),
-            h("path", { key: 2, d: "m12 5 7 7-7 7" })
-          ],
-          eye: [
-            h("path", { key: 1, d: "M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" }),
-            h("circle", { key: 2, cx: 12, cy: 12, r: 3 })
-          ],
-          eyeOff: [
-            h("path", { key: 1, d: "M9.88 9.88a3 3 0 1 0 4.24 4.24" }),
-            h("path", { key: 2, d: "M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" }),
-            h("path", { key: 3, d: "M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" }),
-            h("line", { key: 4, x1: 2, x2: 22, y1: 2, y2: 22 })
-          ],
-          logIn: [
-            h("path", { key: 1, d: "M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" }),
-            h("polyline", { key: 2, points: "10 17 15 12 10 7" }),
-            h("line", { key: 3, x1: 15, x2: 3, y1: 12, y2: 12 })
-          ],
-          logOut: [
-            h("path", { key: 1, d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" }),
-            h("polyline", { key: 2, points: "16 17 21 12 16 7" }),
-            h("line", { key: 3, x1: 21, x2: 9, y1: 12, y2: 12 })
-          ],
-          refresh: [
-            h("path", { key: 1, d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" }),
-            h("path", { key: 2, d: "M21 3v5h-5" }),
-            h("path", { key: 3, d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" }),
-            h("path", { key: 4, d: "M8 16H3v5" })
-          ],
-          sheet: [
-            h("path", { key: 1, d: "M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" }),
-            h("polyline", { key: 2, points: "14 2 14 8 20 8" }),
-            h("path", { key: 3, d: "M8 13h2" }),
-            h("path", { key: 4, d: "M14 13h2" }),
-            h("path", { key: 5, d: "M8 17h2" }),
-            h("path", { key: 6, d: "M14 17h2" })
-          ],
-          plus: [
-            h("circle", { key: 1, cx: 12, cy: 12, r: 10 }),
-            h("path", { key: 2, d: "M8 12h8" }),
-            h("path", { key: 3, d: "M12 8v8" })
-          ]
-        };
-        return h("svg", {
-          viewBox: "0 0 24 24",
-          fill: "none",
-          stroke: "currentColor",
-          strokeWidth: 2,
-          strokeLinecap: "round",
-          strokeLinejoin: "round",
-          className
-        }, paths[name] || []);
-      }
-
-      /* Reusable Component: Interactive 3D Tilt Card */
-      function Interactive3DCard({ children, className = "", onClick, maxTilt = 7, as = "div", type = "button", style = {} }) {
-        const ref = useRef(null);
-        const handleMove = (e) => {
-          const el = ref.current;
-          if (!el) return;
+      function bindTilt(el, maxTilt) {
+        if (!el || el.dataset.tiltBound) return;
+        el.dataset.tiltBound = "1";
+        el.addEventListener("mousemove", function (e) {
           const rect = el.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
           const px = (e.clientX - rect.left) / rect.width;
           const py = (e.clientY - rect.top) / rect.height;
-          const ry = (px - 0.5) * maxTilt * 2;
-          const rx = (0.5 - py) * maxTilt * 2;
-          el.style.setProperty("--rx", rx.toFixed(2) + "deg");
-          el.style.setProperty("--ry", ry.toFixed(2) + "deg");
+          el.style.setProperty("--rx", ((0.5 - py) * maxTilt * 2).toFixed(2) + "deg");
+          el.style.setProperty("--ry", ((px - 0.5) * maxTilt * 2).toFixed(2) + "deg");
           el.style.setProperty("--gx", (px * 100).toFixed(1) + "%");
           el.style.setProperty("--gy", (py * 100).toFixed(1) + "%");
-        };
-        const handleLeave = () => {
-          const el = ref.current;
-          if (!el) return;
+        });
+        el.addEventListener("mouseleave", function () {
           el.style.setProperty("--rx", "0deg");
           el.style.setProperty("--ry", "0deg");
-        };
-        const props = {
-          ref,
-          className: `card-3d ${className}`,
-          onMouseMove: handleMove,
-          onMouseLeave: handleLeave,
-          onClick,
-          style
-        };
-        if (as === "button") props.type = type;
-        return h(as, props, children);
-      }
-
-      /* Reusable Component: Glassmorphism Panel */
-      function GlassCard({ children, className = "" }) {
-        return h("div", { className: `glass-panel rounded-3xl ${className}` }, children);
-      }
-
-      /* Reusable Component: Soft Neumorphic Button */
-      function NeoButton({ children, variant = "primary", className = "", onClick, type = "button", disabled = false, loading = false }) {
-        const vClass = variant === "emerald"
-          ? "neo-btn-emerald"
-          : variant === "soft"
-            ? "neo-btn-soft"
-            : variant === "dark"
-              ? "neo-btn-dark"
-              : "neo-btn-primary";
-        return h("button", {
-          type,
-          onClick,
-          disabled: disabled || loading,
-          className: `neo-btn ${vClass} ${className}`
-        }, loading ? h("span", { className: "w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" }) : null, children);
-      }
-
-      /* Reusable Component: Glass Status Badge */
-      function StatusBadge({ children, tone = "emerald" }) {
-        const map = {
-          emerald: "bg-emerald-500/15 text-emerald-800 border-emerald-500/30",
-          amber: "bg-amber-500/15 text-amber-800 border-amber-500/30",
-          indigo: "bg-indigo-600 text-white border-indigo-400/50",
-          roleAdmin: "bg-amber-400/20 text-amber-200 border-amber-300/40",
-          roleInv: "bg-emerald-400/20 text-emerald-200 border-emerald-300/40"
-        };
-        const dotMap = {
-          emerald: "bg-emerald-500",
-          amber: "bg-amber-500"
-        };
-        return h("span", {
-          className: `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold uppercase tracking-wide ${map[tone] || map.emerald}`
-        }, dotMap[tone] ? h("span", { className: `w-1.5 h-1.5 rounded-full ${dotMap[tone]}` }) : null, children);
-      }
-
-      /* Reusable Component: Neumorphic Password Input */
-      function PasswordInput({ value, onChange, placeholder = "Enter password", autoFocus = false }) {
-        const [show, setShow] = useState(false);
-        return h("div", { className: "relative" },
-          h("input", {
-            type: show ? "text" : "password",
-            value,
-            autoFocus,
-            autoComplete: "current-password",
-            onChange: e => onChange(e.target.value),
-            placeholder,
-            className: "w-full pl-4 pr-11 py-3 rounded-2xl neo-inset text-sm font-semibold text-slate-900 placeholder:text-slate-400"
-          }),
-          h("button", {
-            type: "button",
-            onClick: () => setShow(s => !s),
-            "aria-label": show ? "Hide password" : "Show password",
-            className: "absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-500 hover:text-indigo-600 transition-colors"
-          }, h(Icon, { name: show ? "eyeOff" : "eye", className: "w-4 h-4" }))
-        );
-      }
-
-      /* Reusable Component: Interactive Role Card */
-      function RoleSelectCard({ title, icon, accent = "emerald", active = false, trailingIcon = "arrowRight", onClick }) {
-        const isEm = accent === "emerald";
-        const ring = active
-          ? "border-indigo-500 bg-indigo-50/75"
-          : isEm
-            ? "border-white/90 hover:border-emerald-400"
-            : "border-white/90 hover:border-indigo-400";
-        const iconBg = isEm
-          ? "bg-gradient-to-br from-emerald-100 to-emerald-200/80 text-emerald-700"
-          : "bg-gradient-to-br from-indigo-100 to-indigo-200/80 text-indigo-700";
-
-        return h(Interactive3DCard, {
-          as: "button",
-          onClick,
-          maxTilt: 6,
-          className: `w-full text-left p-4 rounded-2xl neo-surface border-2 ${ring} flex items-center justify-between gap-3`
-        },
-          h("div", { className: "flex items-center gap-3.5 min-w-0 relative z-10" },
-            h("div", { className: `w-11 h-11 rounded-2xl ${iconBg} icon-3d-badge flex items-center justify-center shrink-0` },
-              h(Icon, { name: icon, className: "w-5 h-5" })
-            ),
-            h("span", { className: "text-base font-black text-slate-900 tracking-tight" }, title)
-          ),
-          h(Icon, { name: trailingIcon, className: "w-4 h-4 text-slate-400 shrink-0 relative z-10" })
-        );
-      }
-
-      /* Reusable Component: Interactive Exam Period Card */
-      function PeriodSelectCard({ series, isCurrent, onOpen }) {
-        const hasSheet = Boolean(series.sheetId && String(series.sheetId).trim());
-        const shortId = hasSheet && series.sheetId.length > 26
-          ? series.sheetId.slice(0, 22) + "…"
-          : (series.sheetId || "");
-
-        return h(Interactive3DCard, {
-          as: "button",
-          onClick: onOpen,
-          maxTilt: 4,
-          className: `w-full text-left p-4 rounded-2xl neo-surface border-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 ${isCurrent ? "border-indigo-500" : "border-white/90 hover:border-indigo-400"}`
-        },
-          h("div", { className: "min-w-0 flex-1 space-y-1.5 relative z-10" },
-            h("div", { className: "flex items-center flex-wrap gap-2" },
-              h("span", { className: "text-sm sm:text-base font-black text-slate-900 break-words" }, series.name),
-              hasSheet
-                ? h(StatusBadge, { tone: "emerald" }, "Google Sheet")
-                : h(StatusBadge, { tone: "amber" }, "Local Only"),
-              isCurrent ? h(StatusBadge, { tone: "indigo" }, "Active") : null
-            ),
-            hasSheet ? h("div", { className: "text-[11px] font-mono text-slate-500 break-all" }, shortId) : null
-          ),
-          h("span", {
-            className: `shrink-0 relative z-10 px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 ${isCurrent ? "neo-btn-primary" : "neo-btn-dark"}`
-          }, "Open", h(Icon, { name: "arrowRight", className: "w-3.5 h-3.5" }))
-        );
-      }
-
-      /* View 1: Modern 3D Glass Login Portal (English only, zero descriptions) */
-      function LoginPortalView({ onAuthenticated }) {
-        const [showAdminPw, setShowAdminPw] = useState(false);
-        const [password, setPassword] = useState("");
-        const [status, setStatus] = useState({ msg: "", tone: "error" });
-        const [loading, setLoading] = useState(false);
-
-        const handleInvigilator = () => {
-          state.adminSessionPassword = "";
-          onAuthenticated({ email: "", name: "Invigilator", role: "INVIGILATOR" }, true);
-        };
-
-        const handleAdminSubmit = (e) => {
-          e.preventDefault();
-          if (!password) {
-            setStatus({ msg: "Please enter the Admin password.", tone: "info" });
-            return;
-          }
-          if (IS_GAS_ENV && google.script.run.apiVerifyAdminPassword) {
-            setLoading(true);
-            setStatus({ msg: "", tone: "error" });
-            google.script.run
-              .withSuccessHandler(res => {
-                setLoading(false);
-                if (res && res.ok && res.user) {
-                  state.adminSessionPassword = password;
-                  setPassword("");
-                  onAuthenticated({ email: res.user.email || "", name: res.user.name || "Exams Officer (Admin)", role: "ADMIN" }, false);
-                } else {
-                  setStatus({ msg: (res && res.message) || "Incorrect Admin password.", tone: "error" });
-                }
-              })
-              .withFailureHandler(err => {
-                setLoading(false);
-                setStatus({ msg: "Failed to verify password: " + (err && err.message ? err.message : err), tone: "error" });
-              })
-              .apiVerifyAdminPassword(password);
-            return;
-          }
-          if (password !== (typeof LOCAL_DEFAULT_ADMIN_PASSWORD !== "undefined" ? LOCAL_DEFAULT_ADMIN_PASSWORD : "admin373")) {
-            setStatus({ msg: "Incorrect Admin password. Please try again.", tone: "error" });
-            return;
-          }
-          state.adminSessionPassword = password;
-          setPassword("");
-          onAuthenticated({ email: "", name: "Exams Officer (Admin)", role: "ADMIN" }, false);
-        };
-
-        return h("div", { className: "fixed inset-0 z-50 id373-aurora-bg overflow-y-auto px-4 py-10 sm:py-16" },
-          h("div", { className: "id373-orb id373-orb-1" }),
-          h("div", { className: "id373-orb id373-orb-2" }),
-          h("div", { className: "id373-orb id373-orb-3" }),
-          h("div", { className: "relative z-10 w-full max-w-sm mx-auto" },
-            h(GlassCard, { className: "overflow-hidden" },
-              h("div", { className: "glass-header px-6 py-7 text-center space-y-2.5 text-white rounded-t-3xl" },
-                h("div", { className: "inline-flex items-center gap-2 px-3 py-1 rounded-xl glass-pill" },
-                  h("span", { className: "px-2 py-0.5 rounded-lg bg-indigo-500 text-white font-black text-xs shadow" }, "ID373"),
-                  h("span", { className: "text-[11px] font-bold tracking-wider text-indigo-100" }, "IPH SCHOOLS 2")
-                ),
-                h("h1", { className: "text-xl font-black tracking-tight" }, "Cambridge Exam Manager")
-              ),
-              h("div", { className: "p-6 space-y-3.5" },
-                h(RoleSelectCard, {
-                  title: "Invigilator",
-                  icon: "clipboard",
-                  accent: "emerald",
-                  trailingIcon: "arrowRight",
-                  onClick: handleInvigilator
-                }),
-                h(RoleSelectCard, {
-                  title: "Admin",
-                  icon: "shield",
-                  accent: "indigo",
-                  active: showAdminPw,
-                  trailingIcon: "lock",
-                  onClick: () => {
-                    setShowAdminPw(true);
-                    setStatus({ msg: "", tone: "error" });
-                  }
-                }),
-                showAdminPw ? h("form", {
-                  onSubmit: handleAdminSubmit,
-                  className: "pt-3.5 border-t border-slate-200/80 space-y-3"
-                },
-                  h("div", { className: "space-y-1.5" },
-                    h("label", { className: "block text-xs font-extrabold text-slate-700" }, "Admin Password"),
-                    h(PasswordInput, { value: password, onChange: setPassword, autoFocus: true })
-                  ),
-                  status.msg ? h("div", {
-                    className: `px-3.5 py-2.5 rounded-xl text-xs font-bold border ${status.tone === "info" ? "bg-amber-50/90 border-amber-200 text-amber-900" : "bg-rose-50/90 border-rose-200 text-rose-800"}`
-                  }, status.msg) : null,
-                  h(NeoButton, {
-                    type: "submit",
-                    variant: "primary",
-                    loading,
-                    className: "w-full py-3 px-4 text-sm"
-                  }, h(Icon, { name: "logIn", className: "w-4 h-4" }), loading ? "Checking..." : "Sign In as Admin")
-                ) : null
-              )
-            )
-          )
-        );
-      }
-
-      /* View 2: Modern 3D Glass Select Exam Period Screen (English only, zero descriptions) */
-      function PeriodPickerView({ tick, onRefreshList, onSelectPeriod, onSignOut }) {
-        const isAdmin = isAdminUser();
-        const [newName, setNewName] = useState("");
-        const [newMode, setNewMode] = useState("blank");
-        const [creating, setCreating] = useState(false);
-
-        const allSeries = Array.isArray(state.seriesList) ? state.seriesList : [];
-        const visible = isAdmin
-          ? allSeries
-          : allSeries.filter(s => Boolean(s && s.sheetId && String(s.sheetId).trim()));
-
-        const handleCreate = (e) => {
-          e.preventDefault();
-          if (!requireAdminAction("create a new exam period")) return;
-          const name = newName.trim();
-          if (!name) return showToast("Please enter an Exam Period name.", "error");
-
-          const id = name.toUpperCase().replace(/[^A-Z0-9]+/g, "_") + "_" + Date.now();
-          const newEntry = { id, name, sheetId: "", sheetUrl: "" };
-          state.seriesList.push(newEntry);
-          state.activeSeriesId = id;
-
-          if (newMode === "blank") {
-            state.candidates = [];
-            state.exams = [];
-            state.seatAssignments = {};
-            state.speakingSlots = [];
-            state.dispatches = [];
-          }
-
-          savePeriodStateToLocal();
-          refreshSeriesUI();
-          setNewName("");
-          window.ID373ReactUI.refresh();
-
-          if (IS_GAS_ENV && google.script.run.apiCreateSeriesSpreadsheet) {
-            setCreating(true);
-            showToast("Creating Google Spreadsheet in your Drive...", "info");
-            google.script.run
-              .withSuccessHandler(res => {
-                setCreating(false);
-                if (res && res.sheetId) {
-                  newEntry.sheetId = res.sheetId;
-                  newEntry.sheetUrl = res.sheetUrl;
-                  if (Array.isArray(res.seriesList)) {
-                    mergeSeriesListFromServer(res.seriesList);
-                  }
-                  savePeriodStateToLocal();
-                  persistSeriesListToServer();
-                  refreshSeriesUI();
-                  window.ID373ReactUI.refresh();
-                  showToast(`Created "${name}" & connected Google Sheet!`, "success");
-                }
-              })
-              .withFailureHandler(err => {
-                setCreating(false);
-                showToast("Sheet creation failed: " + (err && err.message ? err.message : err), "error");
-              })
-              .apiCreateSeriesSpreadsheet(name, buildSyncPayload(), getAuthContext());
-          } else {
-            showToast(`Created exam period "${name}".`, "success");
-          }
-        };
-
-        return h("div", { className: "fixed inset-0 z-40 id373-aurora-bg overflow-y-auto px-3 py-6 sm:px-6 sm:py-10" },
-          h("div", { className: "id373-orb id373-orb-1" }),
-          h("div", { className: "id373-orb id373-orb-2" }),
-          h("div", { className: "relative z-10 w-full max-w-2xl mx-auto" },
-            h(GlassCard, { className: "overflow-hidden" },
-              h("div", { className: "glass-header px-5 py-4 sm:px-7 text-white rounded-t-3xl flex flex-wrap items-center justify-between gap-3" },
-                h("div", { className: "flex items-center gap-2.5 min-w-0" },
-                  h("span", { className: "px-2 py-0.5 rounded-lg bg-indigo-500 text-white font-black text-xs shadow shrink-0" }, "ID373"),
-                  h("h2", { className: "text-base sm:text-lg font-black tracking-tight" }, "Select Exam Period")
-                ),
-                h("div", { className: "flex items-center gap-2.5 shrink-0" },
-                  h(StatusBadge, { tone: isAdmin ? "roleAdmin" : "roleInv" }, isAdmin ? "Admin" : "Invigilator"),
-                  h("button", {
-                    type: "button",
-                    onClick: onSignOut,
-                    className: "px-3 py-1.5 rounded-xl glass-pill hover:bg-rose-600/80 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
-                  }, h(Icon, { name: "logOut", className: "w-3.5 h-3.5" }), "Sign Out")
-                )
-              ),
-              h("div", { className: "p-5 sm:p-7 space-y-5" },
-                h("div", { className: "flex items-center justify-between gap-3" },
-                  h("h3", { className: "text-base font-black text-slate-900" }, isAdmin ? "Exam Periods" : "Available Exam Periods"),
-                  h(NeoButton, {
-                    variant: "soft",
-                    onClick: () => onRefreshList(true),
-                    className: "px-3 py-1.5 text-xs"
-                  }, h(Icon, { name: "refresh", className: "w-3.5 h-3.5" }), "Refresh")
-                ),
-                h("div", { className: "space-y-3" },
-                  visible.length === 0
-                    ? h("div", { className: "p-6 rounded-2xl neo-inset text-center text-sm font-extrabold text-amber-800" }, "No Connected Exam Periods")
-                    : visible.map(s => h(PeriodSelectCard, {
-                      key: s.id,
-                      series: s,
-                      isCurrent: s.id === state.activeSeriesId,
-                      onOpen: () => onSelectPeriod(s.id)
-                    }))
-                ),
-                isAdmin ? h("form", {
-                  onSubmit: handleCreate,
-                  className: "pt-5 border-t border-slate-300/70 space-y-3"
-                },
-                  h("h4", { className: "text-sm font-extrabold text-slate-900 flex items-center gap-2" },
-                    h(Icon, { name: "sheet", className: "w-4 h-4 text-indigo-600" }),
-                    "New Exam Period"
-                  ),
-                  h("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" },
-                    h("input", {
-                      type: "text",
-                      value: newName,
-                      onChange: e => setNewName(e.target.value),
-                      placeholder: "e.g. Oct-Nov 2027",
-                      className: "w-full min-w-0 px-3.5 py-2.5 rounded-2xl neo-inset text-xs font-semibold text-slate-900"
-                    }),
-                    h("select", {
-                      value: newMode,
-                      onChange: e => setNewMode(e.target.value),
-                      className: "w-full min-w-0 px-3.5 py-2.5 rounded-2xl neo-inset text-xs font-semibold text-slate-900"
-                    },
-                      h("option", { value: "blank" }, "Blank Sheet"),
-                      h("option", { value: "clone" }, "Clone Current Data")
-                    )
-                  ),
-                  h(NeoButton, {
-                    type: "submit",
-                    variant: "primary",
-                    loading: creating,
-                    className: "w-full py-3 px-4 text-xs sm:text-sm"
-                  }, h(Icon, { name: "plus", className: "w-4 h-4" }), creating ? "Creating..." : "Create Exam Period & Google Sheet")
-                ) : null
-              )
-            )
-          )
-        );
-      }
-
-      /* Root Controller */
-      function AuthApp() {
-        const [screen, setScreen] = useState("login"); // "login" | "picker" | "hidden"
-        const [tick, setTick] = useState(0);
-
-        useEffect(() => {
-          window.ID373ReactUI = {
-            showLogin: () => setScreen("login"),
-            showPeriodPicker: () => {
-              setTick(t => t + 1);
-              setScreen("picker");
-            },
-            hideAll: () => setScreen("hidden"),
-            refresh: () => setTick(t => t + 1)
-          };
-          return () => { delete window.ID373ReactUI; };
-        }, []);
-
-        if (screen === "hidden") return null;
-        if (screen === "picker") {
-          return h(PeriodPickerView, {
-            tick,
-            onRefreshList: (notify) => fetchGlobalSeriesList(notify),
-            onSelectPeriod: (seriesId) => selectPeriodFromPicker(seriesId),
-            onSignOut: () => logoutGoogleAccount()
-          });
-        }
-        return h(LoginPortalView, {
-          onAuthenticated: (userObj, persist) => applyUserRoleSession(userObj, persist)
         });
       }
 
-      const mountEl = document.getElementById("react-auth-root");
-      if (mountEl) {
-        const root = ReactDOM.createRoot(mountEl);
-        root.render(h(AuthApp));
+      function renderPortalPeriods() {
+        const listEl = document.getElementById("portal-period-list");
+        const titleEl = document.getElementById("portal-picker-title");
+        const badgeEl = document.getElementById("portal-role-badge");
+        const createForm = document.getElementById("portal-admin-create-form");
+        if (!listEl) return;
+
+        const admin = isAdminUser();
+        if (titleEl) titleEl.textContent = admin ? "Exam Periods" : "Available Exam Periods";
+        if (badgeEl) {
+          badgeEl.textContent = admin ? "Admin" : "Invigilator";
+          badgeEl.className = admin
+            ? "inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold uppercase tracking-wide bg-amber-400/20 text-amber-200 border-amber-300/40"
+            : "inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold uppercase tracking-wide bg-emerald-400/20 text-emerald-200 border-emerald-300/40";
+        }
+        if (createForm) createForm.classList.toggle("hidden", !admin);
+        const apiBox = document.getElementById("portal-api-config-box");
+        const apiInput = document.getElementById("portal-api-url-input");
+        const apiPill = document.getElementById("portal-api-status-pill");
+        if (apiBox) apiBox.classList.toggle("hidden", !admin || IS_GAS_ENV);
+        if (apiInput && !apiInput.value) apiInput.value = getGasApiUrl();
+        if (apiPill) {
+          const hasUrl = Boolean(getGasApiUrl());
+          apiPill.textContent = hasUrl ? "Connected URL Set" : "Not Set";
+          apiPill.className = hasUrl
+            ? "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800"
+            : "px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700";
+        }
+
+        const all = Array.isArray(state.seriesList) ? state.seriesList : [];
+        const visible = admin
+          ? all
+          : all.filter(function (s) { return Boolean(s && s.sheetId && String(s.sheetId).trim()); });
+
+        if (visible.length === 0) {
+          listEl.innerHTML = '<div class="p-6 rounded-2xl neo-inset text-center text-sm font-extrabold text-amber-800">No Connected Exam Periods</div>';
+          return;
+        }
+
+        listEl.innerHTML = visible.map(function (s) {
+          const hasSheet = Boolean(s.sheetId && String(s.sheetId).trim());
+          const isCurrent = s.id === state.activeSeriesId;
+          const shortId = hasSheet && s.sheetId.length > 26 ? s.sheetId.slice(0, 22) + "…" : (s.sheetId || "");
+          const safeId = escapeHtml(s.id);
+          const safeName = escapeHtml(s.name);
+          const sheetBadge = hasSheet
+            ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold uppercase tracking-wide bg-emerald-500/15 text-emerald-800 border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Google Sheet</span>'
+            : '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold uppercase tracking-wide bg-amber-500/15 text-amber-800 border-amber-500/30"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Local Only</span>';
+          const activeBadge = isCurrent
+            ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold uppercase tracking-wide bg-indigo-600 text-white border-indigo-400/50">Active</span>'
+            : '';
+
+          return (
+            '<button type="button" onclick="selectPeriodFromPicker(\'' + safeId + '\')" ' +
+              'class="card-3d w-full text-left p-4 rounded-2xl neo-surface border-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 cursor-pointer ' +
+              (isCurrent ? 'border-indigo-500' : 'border-white/90 hover:border-indigo-400') + '">' +
+              '<div class="min-w-0 flex-1 space-y-1.5 relative z-10">' +
+                '<div class="flex items-center flex-wrap gap-2">' +
+                  '<span class="text-sm sm:text-base font-black text-slate-900 break-words">' + safeName + '</span>' +
+                  sheetBadge + activeBadge +
+                '</div>' +
+                (hasSheet ? '<div class="text-[11px] font-mono text-slate-500 break-all">' + escapeHtml(shortId) + '</div>' : '') +
+              '</div>' +
+              '<span class="shrink-0 relative z-10 px-3.5 py-2 rounded-xl text-xs font-extrabold ' + (isCurrent ? 'neo-btn-primary' : 'neo-btn-dark') + '">Open →</span>' +
+            '</button>'
+          );
+        }).join("");
+
+        listEl.querySelectorAll(".card-3d").forEach(function (el) { bindTilt(el, 4); });
+      }
+
+      window.portalSetMsg = function (msg, tone) {
+        const el = document.getElementById("portal-login-msg");
+        if (!el) return;
+        if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
+        el.classList.remove("hidden");
+        el.className = tone === "info"
+          ? "px-3.5 py-2.5 rounded-xl text-xs font-bold border bg-amber-50 border-amber-200 text-amber-900"
+          : "px-3.5 py-2.5 rounded-xl text-xs font-bold border bg-rose-50 border-rose-200 text-rose-800";
+        el.textContent = msg;
+      };
+
+      window.portalTogglePw = function () {
+        const input = document.getElementById("portal-admin-pw");
+        if (!input) return;
+        input.type = input.type === "password" ? "text" : "password";
+      };
+
+      window.portalSaveAndConnectApiUrl = function () {
+        if (!requireAdminAction("update API URL")) return;
+        const input = document.getElementById("portal-api-url-input");
+        const pill = document.getElementById("portal-api-status-pill");
+        const url = (input ? input.value : "").trim();
+        if (!url || !url.startsWith("https://script.google.com/")) {
+          showToast("Paste a valid Google Apps Script /exec URL.", "error");
+          return;
+        }
+        setGasApiUrl(url);
+        if (pill) { pill.textContent = "Testing..."; pill.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800"; }
+        gasApiFetch("ping")
+          .then(res => {
+            if (res && res.ok) {
+              if (res.defaultSheetId) {
+                DEFAULT_SHEET_ID = res.defaultSheetId;
+                const def = (state.seriesList || []).find(s => s.id === "MAY_JUNE_2027");
+                if (def && !def.sheetId) {
+                  def.sheetId = DEFAULT_SHEET_ID;
+                  def.sheetUrl = "https://docs.google.com/spreadsheets/d/" + DEFAULT_SHEET_ID;
+                  savePeriodStateToLocal();
+                }
+              }
+              if (pill) { pill.textContent = "Connected ✓"; pill.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800"; }
+              showToast("Connected to Google Sheets API!", "success");
+              fetchGlobalSeriesList(false);
+              renderPortalPeriods();
+            } else {
+              throw new Error((res && res.message) || "Unexpected response");
+            }
+          })
+          .catch(err => {
+            if (pill) { pill.textContent = "Failed"; pill.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800"; }
+            showToast("Connection failed: " + (err.message || err), "error");
+          });
+      };
+
+      window.portalShowAdminPassword = function () {
+        const form = document.getElementById("portal-admin-form");
+        const btn = document.getElementById("portal-btn-admin");
+        if (form) form.classList.remove("hidden");
+        if (btn) {
+          btn.classList.add("border-indigo-500", "bg-indigo-50/75");
+          btn.classList.remove("border-white/90");
+        }
+        window.portalSetMsg("", "error");
+        const input = document.getElementById("portal-admin-pw");
+        if (input) input.focus();
+      };
+
+      window.portalLoginAsInvigilator = function () {
+        state.adminSessionPassword = "";
+        window.portalSetMsg("", "error");
+        applyUserRoleSession({ email: "", name: "Invigilator", role: "INVIGILATOR" }, true);
+      };
+
+      window.portalSubmitAdminPassword = function () {
+        const input = document.getElementById("portal-admin-pw");
+        const submitBtn = document.getElementById("portal-admin-submit");
+        const password = input ? input.value : "";
+
+        if (!password) {
+          window.portalSetMsg("Please enter the Admin password.", "info");
+          if (input) input.focus();
+          return;
+        }
+
+        const useGas = (typeof google !== "undefined" && google.script && google.script.run && google.script.run.apiVerifyAdminPassword);
+        if (useGas) {
+          if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Checking..."; }
+          window.portalSetMsg("", "error");
+          google.script.run
+            .withSuccessHandler(function (res) {
+              if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Sign In as Admin"; }
+              if (res && res.ok) {
+                state.adminSessionPassword = password;
+                if (input) input.value = "";
+                window.portalSetMsg("", "error");
+                applyUserRoleSession(res.user || { email: "", name: "Exams Officer (Admin)", role: "ADMIN" }, false);
+              } else {
+                window.portalSetMsg((res && res.message) || "Incorrect Admin password.", "error");
+              }
+            })
+            .withFailureHandler(function (err) {
+              if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Sign In as Admin"; }
+              window.portalSetMsg("Failed to verify password: " + (err && err.message ? err.message : err), "error");
+            })
+            .apiVerifyAdminPassword(password);
+          return;
+        }
+
+        if (getGasApiUrl()) {
+          if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Checking..."; }
+          window.portalSetMsg("", "error");
+          gasApiFetch("verifyAdminPassword", { password: password })
+            .then(function (res) {
+              if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Sign In as Admin"; }
+              if (res && res.ok) {
+                state.adminSessionPassword = password;
+                if (input) input.value = "";
+                window.portalSetMsg("", "error");
+                applyUserRoleSession(res.user || { email: "", name: "Exams Officer (Admin)", role: "ADMIN" }, false);
+              } else {
+                window.portalSetMsg((res && res.message) || "Incorrect Admin password.", "error");
+              }
+            })
+            .catch(function (err) {
+              if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Sign In as Admin"; }
+              window.portalSetMsg("API error: " + (err && err.message ? err.message : err), "error");
+            });
+          return;
+        }
+
+        if (password !== "admin373") {
+          window.portalSetMsg("Incorrect Admin password. Please try again.", "error");
+          if (input) input.focus();
+          return;
+        }
+        state.adminSessionPassword = password;
+        if (input) input.value = "";
+        window.portalSetMsg("", "error");
+        applyUserRoleSession({ email: "", name: "Exams Officer (Admin)", role: "ADMIN" }, false);
+      };
+
+      window.portalCreatePeriod = function () {
+        if (!requireAdminAction("create a new exam period")) return;
+        const nameEl = document.getElementById("portal-new-name");
+        const modeEl = document.getElementById("portal-new-mode");
+        const btn = document.getElementById("portal-create-btn");
+        const name = (nameEl ? nameEl.value : "").trim();
+        const mode = modeEl ? modeEl.value : "blank";
+        if (!name) return showToast("Please enter an Exam Period name.", "error");
+
+        const id = name.toUpperCase().replace(/[^A-Z0-9]+/g, "_") + "_" + Date.now();
+        const newEntry = { id: id, name: name, sheetId: "", sheetUrl: "" };
+        state.seriesList.push(newEntry);
+        state.activeSeriesId = id;
+
+        if (mode === "blank") {
+          state.candidates = [];
+          state.exams = [];
+          state.seatAssignments = {};
+          state.speakingSlots = [];
+          state.dispatches = [];
+        }
+
+        savePeriodStateToLocal();
+        refreshSeriesUI();
+        renderPortalPeriods();
+        if (nameEl) nameEl.value = "";
+
+        const useGas = (typeof google !== "undefined" && google.script && google.script.run && google.script.run.apiCreateSeriesSpreadsheet);
+        if (useGas) {
+          if (btn) { btn.disabled = true; btn.textContent = "Creating..."; }
+          showToast("Creating Google Spreadsheet in your Drive...", "info");
+          google.script.run
+            .withSuccessHandler(function (res) {
+              if (btn) { btn.disabled = false; btn.textContent = "Create Exam Period & Google Sheet"; }
+              if (res && res.sheetId) {
+                newEntry.sheetId = res.sheetId;
+                newEntry.sheetUrl = res.sheetUrl;
+                if (Array.isArray(res.seriesList)) mergeSeriesListFromServer(res.seriesList);
+                savePeriodStateToLocal();
+                persistSeriesListToServer();
+                refreshSeriesUI();
+                renderPortalPeriods();
+                showToast('Created "' + name + '" & connected Google Sheet!', "success");
+              }
+            })
+            .withFailureHandler(function (err) {
+              if (btn) { btn.disabled = false; btn.textContent = "Create Exam Period & Google Sheet"; }
+              showToast("Sheet creation failed: " + (err && err.message ? err.message : err), "error");
+            })
+            .apiCreateSeriesSpreadsheet(name, buildSyncPayload(), getAuthContext());
+        } else if (getGasApiUrl()) {
+          if (btn) { btn.disabled = true; btn.textContent = "Creating..."; }
+          showToast("Creating Google Spreadsheet in your Drive...", "info");
+          gasApiFetch("createSeries", { seriesName: name, payload: buildSyncPayload(), authCtx: getAuthContext() })
+            .then(function (res) {
+              if (btn) { btn.disabled = false; btn.textContent = "Create Exam Period & Google Sheet"; }
+              if (res && res.sheetId) {
+                newEntry.sheetId = res.sheetId;
+                newEntry.sheetUrl = res.sheetUrl;
+                if (Array.isArray(res.seriesList)) mergeSeriesListFromServer(res.seriesList);
+                savePeriodStateToLocal();
+                refreshSeriesUI();
+                renderPortalPeriods();
+                showToast('Created "' + name + '" & connected Google Sheet!', "success");
+              } else {
+                throw new Error((res && res.message) || "Creation failed");
+              }
+            })
+            .catch(function (err) {
+              if (btn) { btn.disabled = false; btn.textContent = "Create Exam Period & Google Sheet"; }
+              showToast("Sheet creation failed: " + (err && err.message ? err.message : err), "error");
+            });
+        } else {
+          showToast('Created exam period "' + name + '".', "success");
+        }
+      };
+
+      window.ID373ReactUI = {
+        showLogin: function () {
+          document.getElementById("id373-picker-view")?.classList.add("hidden");
+          document.getElementById("id373-login-view")?.classList.remove("hidden");
+          const form = document.getElementById("portal-admin-form");
+          const pw = document.getElementById("portal-admin-pw");
+          const btn = document.getElementById("portal-btn-admin");
+          if (form) form.classList.add("hidden");
+          if (pw) pw.value = "";
+          if (btn) { btn.classList.remove("border-indigo-500", "bg-indigo-50/75"); btn.classList.add("border-white/90"); }
+          window.portalSetMsg("", "error");
+        },
+        showPeriodPicker: function () {
+          document.getElementById("id373-login-view")?.classList.add("hidden");
+          document.getElementById("id373-picker-view")?.classList.remove("hidden");
+          renderPortalPeriods();
+        },
+        hideAll: function () {
+          document.getElementById("id373-login-view")?.classList.add("hidden");
+          document.getElementById("id373-picker-view")?.classList.add("hidden");
+        },
+        refresh: function () {
+          renderPortalPeriods();
+        }
+      };
+
+      // Bind 3D tilt to role buttons immediately
+      bindTilt(document.getElementById("portal-btn-invigilator"), 6);
+      bindTilt(document.getElementById("portal-btn-admin"), 6);
+
+      // Sync if session auto-restored earlier
+      if (window.__ID373_PENDING_SCREEN__ === "picker") {
+        window.ID373ReactUI.showPeriodPicker();
+      } else if (window.__ID373_PENDING_SCREEN__ === "hidden") {
+        window.ID373ReactUI.hideAll();
       }
     })();
   </script>
