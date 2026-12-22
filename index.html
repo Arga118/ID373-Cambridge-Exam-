@@ -81,7 +81,6 @@
     aside .text-slate-400 {
       color: #94a3b8;
     }
-    #auth-login-screen .bg-gradient-to-br .text-slate-400,
     .bg-slate-900 .text-slate-400,
     .bg-slate-950 .text-slate-400 {
       color: #cbd5e1;
@@ -213,18 +212,6 @@
         radial-gradient(800px 500px at 88% 18%, rgba(16, 185, 129, 0.28), transparent 58%),
         radial-gradient(700px 460px at 50% 95%, rgba(56, 189, 248, 0.26), transparent 60%),
         linear-gradient(145deg, #0b1120 0%, #111827 52%, #0f172a 100%);
-    }
-
-    .id373-orb {
-      display: none;
-    }
-    .id373-orb-1 { width: 280px; height: 280px; background: #6366f1; top: -60px; left: -60px; }
-    .id373-orb-2 { width: 240px; height: 240px; background: #10b981; bottom: -50px; right: -40px; animation-delay: -4s; }
-    .id373-orb-3 { width: 200px; height: 200px; background: #38bdf8; top: 45%; left: 60%; animation-delay: -8s; }
-
-    @keyframes id373Float {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-      50% { transform: translate3d(18px, -22px, 0) scale(1.06); }
     }
 
     /* Glassmorphism Panels */
@@ -395,7 +382,6 @@
         box-shadow: none !important;
         backdrop-filter: none !important;
       }
-      .id373-orb { display: none !important; }
     }
   </style>
   <style id="gas-dynamic-page-style">
@@ -408,9 +394,6 @@
   <div id="react-auth-root" class="no-print">
     <!-- VIEW 1: LOGIN PORTAL -->
     <div id="id373-login-view" class="fixed inset-0 z-50 id373-aurora-bg overflow-y-auto px-4 py-10 sm:py-16">
-      <div class="id373-orb id373-orb-1"></div>
-      <div class="id373-orb id373-orb-2"></div>
-      <div class="id373-orb id373-orb-3"></div>
       <div class="relative z-10 w-full max-w-sm mx-auto glass-panel rounded-3xl overflow-hidden">
         <div class="glass-header px-6 py-7 text-center text-white rounded-t-3xl space-y-2.5">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl glass-pill">
@@ -470,8 +453,6 @@
 
     <!-- VIEW 2: SELECT EXAM PERIOD -->
     <div id="id373-picker-view" class="fixed inset-0 z-40 hidden id373-aurora-bg overflow-y-auto px-3 py-6 sm:px-6 sm:py-10">
-      <div class="id373-orb id373-orb-1"></div>
-      <div class="id373-orb id373-orb-2"></div>
       <div class="relative z-10 w-full max-w-2xl mx-auto glass-panel rounded-3xl overflow-hidden">
         <div class="glass-header px-5 py-4 sm:px-7 text-white rounded-t-3xl flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -514,6 +495,7 @@
             <div class="flex flex-col sm:flex-row gap-2">
               <input id="portal-api-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 min-w-0 px-3.5 py-2 rounded-2xl neo-inset text-xs font-mono text-slate-900" />
               <button type="button" onclick="portalSaveAndConnectApiUrl()" class="shrink-0 neo-btn neo-btn-soft px-4 py-2 text-xs">Save &amp; Test</button>
+              <button type="button" onclick="portalCopyAutoConnectLink()" class="shrink-0 neo-btn neo-btn-soft px-3.5 py-2 text-xs">Copy Link</button>
             </div>
           </div>
         </div>
@@ -2164,6 +2146,14 @@
     const DEFAULT_GAS_API_URL = "";
 
     function getGasApiUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search || "");
+        const fromUrl = (params.get("api") || "").trim();
+        if (fromUrl && fromUrl.startsWith("https://script.google.com/")) {
+          safeStorage.setItem("id373_gas_api_url_v1", fromUrl);
+          return fromUrl;
+        }
+      } catch (e) {}
       const saved = safeStorage.getItem("id373_gas_api_url_v1") || "";
       return (saved || DEFAULT_GAS_API_URL || "").trim();
     }
@@ -2572,37 +2562,6 @@
       return (state.registeredAccounts || []).find(acc => String(acc.email || "").trim().toLowerCase() === clean) || null;
     }
 
-    function showUnauthorizedAccountError(email) {
-      const box = document.getElementById("unauthorized-google-account-box");
-      const emailEl = document.getElementById("unauthorized-google-email");
-      if (emailEl) emailEl.textContent = email || "unknown@gmail.com";
-      if (box) box.classList.remove("hidden");
-      showToast("Access Denied: Google account is not registered.", "error");
-      scheduleLucideIcons();
-    }
-
-    function renderGoogleAccountChooser() {
-      const listEl = document.getElementById("google-account-chooser-list");
-      if (!listEl) return;
-      const accounts = state.registeredAccounts || [];
-      listEl.innerHTML = accounts.map((acc, idx) => `
-        <button type="button" onclick="selectChooserGoogleAccount(${idx})" class="w-full p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/60 flex items-center justify-between gap-2 text-left transition-all">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-7 h-7 rounded-full ${acc.role === "ADMIN" ? "bg-indigo-600" : "bg-emerald-600"} text-white font-extrabold text-[11px] flex items-center justify-center shrink-0">
-              ${escapeHtml((acc.name || acc.email || "U").charAt(0).toUpperCase())}
-            </div>
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(acc.name)}</div>
-              <div class="text-[10px] font-mono text-slate-600 truncate">${escapeHtml(acc.email)}</div>
-            </div>
-          </div>
-          <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase shrink-0 ${acc.role === "ADMIN" ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-900"}">
-            ${escapeHtml(acc.role)}
-          </span>
-        </button>
-      `).join("");
-    }
-
     function renderRegisteredAccountsDirectory() {
       const accounts = state.registeredAccounts || [];
       const adminCount = accounts.filter(a => a.role === "ADMIN").length;
@@ -2791,7 +2750,6 @@
       }
 
       renderRegisteredAccountsDirectory();
-      initGoogleIdentityServices();
 
       const savedSession = safeStorage.getItem("id373_current_user_v1");
       if (savedSession) {
@@ -2803,369 +2761,34 @@
         } catch (e) {}
       }
 
+      const applyGlobalDefaultSheetId = function (globalId) {
+        if (!globalId) return;
+        DEFAULT_SHEET_ID = String(globalId).trim();
+        const defSeries = (state.seriesList || []).find(s => s.id === "MAY_JUNE_2027");
+        if (defSeries && !defSeries.sheetId) {
+          defSeries.sheetId = DEFAULT_SHEET_ID;
+          defSeries.sheetUrl = `https://docs.google.com/spreadsheets/d/${DEFAULT_SHEET_ID}`;
+          savePeriodStateToLocal();
+        }
+        refreshSeriesUI();
+        if (window.ID373ReactUI && window.ID373ReactUI.refresh) window.ID373ReactUI.refresh();
+      };
+
       if (IS_GAS_ENV && google.script.run.apiGetDefaultSheetId) {
         google.script.run
-          .withSuccessHandler(function (globalId) {
-            if (!globalId) return;
-            DEFAULT_SHEET_ID = String(globalId).trim();
-            const defSeries = (state.seriesList || []).find(s => s.id === "MAY_JUNE_2027");
-            if (defSeries && !defSeries.sheetId) {
-              defSeries.sheetId = DEFAULT_SHEET_ID;
-              defSeries.sheetUrl = `https://docs.google.com/spreadsheets/d/${DEFAULT_SHEET_ID}`;
-              savePeriodStateToLocal();
-              refreshSeriesUI();
-              renderPeriodPickerScreen();
-            }
-          })
+          .withSuccessHandler(applyGlobalDefaultSheetId)
           .apiGetDefaultSheetId();
-      }
-
-      if (IS_GAS_ENV && google.script.run.apiGetActiveUserEmail) {
-        google.script.run
-          .withSuccessHandler(function(email) {
-            if (!email) return;
-            detectedGasEmail = String(email).trim().toLowerCase();
-            const box = document.getElementById("gas-detected-account-box");
-            const emailEl = document.getElementById("gas-detected-email");
-            const pill = document.getElementById("gas-detected-role-pill");
-            const reg = findRegisteredGoogleAccount(detectedGasEmail);
-            if (emailEl) emailEl.textContent = detectedGasEmail;
-            if (pill) pill.textContent = reg ? reg.role : "Unregistered";
-            if (box) box.classList.remove("hidden");
-            const loginInput = document.getElementById("login-email-input");
-            if (loginInput && !loginInput.value) {
-              loginInput.value = detectedGasEmail;
-              onLoginEmailInput();
-            }
+      } else if (getGasApiUrl()) {
+        gasApiFetch("getDefaultSheetId")
+          .then(res => {
+            if (res && res.sheetId) applyGlobalDefaultSheetId(res.sheetId);
           })
-          .withFailureHandler(function() {
-            renderSafariIframeNotice();
-          })
-          .apiGetActiveUserEmail();
-      } else if (isSafariBrowser && isEmbeddedIframe) {
-        renderSafariIframeNotice();
+          .catch(() => {});
+        fetchGlobalSeriesList(false);
       }
-    }
-
-    function renderSafariIframeNotice() {
-      const authSub = document.getElementById("auth-panel-sub");
-      if (!authSub || document.getElementById("safari-iframe-notice")) return;
-      const notice = document.createElement("div");
-      notice.id = "safari-iframe-notice";
-      notice.className = "mt-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-[11px] text-amber-950 space-y-1.5";
-      notice.innerHTML = `
-        <div class="font-extrabold flex items-center gap-1.5">
-          <span>Safari Cross-Site Protection Detected</span>
-        </div>
-        <p class="leading-relaxed">Safari blocks Google Apps Script cookies and local storage inside embedded Google Sites frames. You can sign in directly below, or open the Web App in a standalone Safari tab.</p>
-        <a href="${escapeHtml(window.location.href)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700">
-          Open in New Tab ↗
-        </a>
-      `;
-      authSub.insertAdjacentElement("afterend", notice);
-    }
-
-    function toggleGoogleClientIdConfig() {
-      document.getElementById("google-client-id-config-box")?.classList.toggle("hidden");
-    }
-
-    function saveGoogleOAuthClientId() {
-      const val = (document.getElementById("google-oauth-client-id-input")?.value || "").trim();
-      state.googleClientId = val;
-      if (val) {
-        safeStorage.setItem("id373_google_oauth_client_id_v1", val);
-        showToast("Google OAuth Client ID saved.", "success");
-      } else {
-        safeStorage.removeItem("id373_google_oauth_client_id_v1");
-      }
-      initGoogleIdentityServices();
-    }
-
-    function decodeJwtPayload(token) {
-      try {
-        const base64Url = token.split(".")[1];
-        const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-        return JSON.parse(decodeURIComponent(atob(base64).split("").map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")));
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function handleGoogleCredentialResponse(response) {
-      if (!response || !response.credential) return showToast("Invalid Google credential.", "error");
-      state.googleIdToken = response.credential;
-      const payload = decodeJwtPayload(response.credential);
-      if (!payload || !payload.email) return showToast("Unable to verify Google email.", "error");
-      const email = String(payload.email).trim().toLowerCase();
-      verifyEmailAgainstRegistryOrServer(email, payload.name || "");
-    }
-
-    function verifyEmailAgainstRegistryOrServer(email, displayName = "") {
-      const verifiedLocal = findRegisteredGoogleAccount(email);
-      if (verifiedLocal) {
-        document.getElementById("google-account-chooser-panel")?.classList.add("hidden");
-        return applyUserRoleSession({ email: verifiedLocal.email, name: displayName || verifiedLocal.name, role: verifiedLocal.role }, true);
-      }
-
-      if (IS_GAS_ENV && google.script.run.apiVerifyTeacherLogin) {
-        google.script.run
-          .withSuccessHandler(res => {
-            if (res && res.ok && res.user) {
-              if (!findRegisteredGoogleAccount(res.user.email)) {
-                state.registeredAccounts.push(res.user);
-                safeStorage.setItem("id373_registered_google_accounts_v1", JSON.stringify(state.registeredAccounts));
-              }
-              document.getElementById("google-account-chooser-panel")?.classList.add("hidden");
-              applyUserRoleSession({ email: res.user.email, name: displayName || res.user.name, role: res.user.role }, true);
-            } else {
-              showUnauthorizedAccountError(email);
-            }
-          })
-          .withFailureHandler(() => showUnauthorizedAccountError(email))
-          .apiVerifyTeacherLogin(email, getActiveSheetId());
-        return;
-      }
-
-      showUnauthorizedAccountError(email);
-    }
-
-    function initGoogleIdentityServices() {
-      const gisWrapper = document.getElementById("gis-google-btn-wrapper");
-      const customBtn = document.getElementById("btn-google-oauth-signin");
-      if (!state.googleClientId || typeof google === "undefined" || !google.accounts || !google.accounts.id) {
-        gisWrapper?.classList.add("hidden");
-        customBtn?.classList.remove("hidden");
-        return;
-      }
-      try {
-        google.accounts.id.initialize({
-          client_id: state.googleClientId,
-          callback: handleGoogleCredentialResponse
-        });
-        if (gisWrapper) {
-          gisWrapper.innerHTML = "";
-          gisWrapper.classList.remove("hidden");
-          google.accounts.id.renderButton(gisWrapper, { theme: "outline", size: "large", width: 340 });
-        }
-        customBtn?.classList.add("hidden");
-      } catch (e) {}
-    }
-
-    function handleOneClickGoogleSignIn() {
-      document.getElementById("unauthorized-google-account-box")?.classList.add("hidden");
-      if (detectedGasEmail) {
-        return verifyEmailAgainstRegistryOrServer(detectedGasEmail);
-      }
-      renderGoogleAccountChooser();
-      document.getElementById("google-account-chooser-panel")?.classList.toggle("hidden");
-    }
-
-    function verifyInlineGoogleEmail() {
-      const email = (document.getElementById("inline-verify-google-email")?.value || "").trim().toLowerCase();
-      if (!email || !email.includes("@")) return showToast("Enter a valid Google email.", "error");
-      verifyEmailAgainstRegistryOrServer(email);
     }
 
     const LOCAL_DEFAULT_ADMIN_PASSWORD = "admin373";
-
-    function setLoginStatus(msg, tone = "error") {
-      const el = document.getElementById("login-status-msg");
-      if (!el) return;
-      if (!msg) {
-        el.classList.add("hidden");
-        el.textContent = "";
-        return;
-      }
-      el.classList.remove("hidden");
-      if (tone === "info") {
-        el.className = "px-3.5 py-2.5 rounded-xl text-xs font-semibold leading-relaxed bg-amber-50 border border-amber-200 text-amber-900";
-      } else if (tone === "success") {
-        el.className = "px-3.5 py-2.5 rounded-xl text-xs font-semibold leading-relaxed bg-emerald-50 border border-emerald-200 text-emerald-900";
-      } else {
-        el.className = "px-3.5 py-2.5 rounded-xl text-xs font-semibold leading-relaxed bg-rose-50 border border-rose-200 text-rose-800";
-      }
-      el.textContent = msg;
-    }
-
-    function toggleLoginPasswordVisibility() {
-      const input = document.getElementById("login-admin-password-input");
-      const icon = document.getElementById("login-password-eye-icon");
-      if (!input) return;
-      const show = input.type === "password";
-      input.type = show ? "text" : "password";
-      if (icon) {
-        icon.setAttribute("data-lucide", show ? "eye-off" : "eye");
-        scheduleLucideIcons();
-      }
-    }
-
-    function selectLoginRole(role) {
-      const pwRow = document.getElementById("login-password-row");
-      const pwInput = document.getElementById("login-admin-password-input");
-      const adminBtn = document.getElementById("btn-role-admin");
-      if (role === "ADMIN") {
-        pwRow?.classList.remove("hidden");
-        adminBtn?.classList.add("border-indigo-500", "bg-indigo-50/70");
-        adminBtn?.classList.remove("border-slate-200");
-        setLoginStatus("");
-        pwInput?.focus();
-      } else {
-        pwRow?.classList.add("hidden");
-        adminBtn?.classList.remove("border-indigo-500", "bg-indigo-50/70");
-        adminBtn?.classList.add("border-slate-200");
-        if (pwInput) pwInput.value = "";
-        setLoginStatus("");
-      }
-    }
-
-    function loginAsInvigilator() {
-      state.adminSessionPassword = "";
-      setLoginStatus("");
-      applyUserRoleSession({ email: "", name: "Invigilator", role: "INVIGILATOR" }, true);
-    }
-
-    function submitAdminPasswordLogin() {
-      const pwInput = document.getElementById("login-admin-password-input");
-      const password = pwInput ? pwInput.value : "";
-      const btn = document.getElementById("btn-login-submit");
-      const btnLbl = document.getElementById("btn-login-submit-label");
-
-      if (!password) {
-        setLoginStatus("Please enter the Admin password.", "info");
-        pwInput?.focus();
-        return;
-      }
-
-      if (IS_GAS_ENV && google.script.run.apiVerifyAdminPassword) {
-        if (btn) { btn.disabled = true; btn.classList.add("opacity-70"); }
-        if (btnLbl) btnLbl.textContent = "Checking...";
-        setLoginStatus("");
-
-        google.script.run
-          .withSuccessHandler(res => {
-            if (btn) { btn.disabled = false; btn.classList.remove("opacity-70"); }
-            if (btnLbl) btnLbl.textContent = "Sign In as Admin";
-
-            if (res && res.ok && res.user) {
-              state.adminSessionPassword = password;
-              if (pwInput) pwInput.value = "";
-              setLoginStatus("");
-              applyUserRoleSession({ email: res.user.email || "", name: res.user.name || "Exams Officer (Admin)", role: "ADMIN" }, false);
-            } else {
-              setLoginStatus((res && res.message) || "Incorrect Admin password.", "error");
-              pwInput?.focus();
-            }
-          })
-          .withFailureHandler(err => {
-            if (btn) { btn.disabled = false; btn.classList.remove("opacity-70"); }
-            if (btnLbl) btnLbl.textContent = "Sign In as Admin";
-            setLoginStatus("Failed to verify password: " + (err && err.message ? err.message : err), "error");
-          })
-          .apiVerifyAdminPassword(password);
-        return;
-      }
-
-      // Local preview fallback (outside Google Apps Script)
-      if (password !== LOCAL_DEFAULT_ADMIN_PASSWORD) {
-        setLoginStatus("Incorrect Admin password. Silakan coba lagi.", "error");
-        pwInput?.focus();
-        return;
-      }
-      state.adminSessionPassword = password;
-      if (pwInput) pwInput.value = "";
-      setLoginStatus("");
-      applyUserRoleSession({ email: "", name: "Exams Officer (Admin)", role: "ADMIN" }, false);
-    }
-
-    function onLoginEmailInput() {
-      const email = (document.getElementById("login-email-input")?.value || "").trim().toLowerCase();
-      const pwRow = document.getElementById("login-password-row");
-      const pwInput = document.getElementById("login-admin-password-input");
-      const localMatch = email ? findRegisteredGoogleAccount(email) : null;
-      const isAdminEmail = Boolean(localMatch && localMatch.role === "ADMIN");
-
-      if (pwRow) pwRow.classList.toggle("hidden", !isAdminEmail);
-      if (!isAdminEmail && pwInput) pwInput.value = "";
-      setLoginStatus("");
-    }
-
-    function submitSimpleLogin() {
-      const email = (document.getElementById("login-email-input")?.value || "").trim().toLowerCase();
-      const pwRow = document.getElementById("login-password-row");
-      const pwInput = document.getElementById("login-admin-password-input");
-      const password = (pwInput?.value || "");
-      const btn = document.getElementById("btn-login-submit");
-      const btnLbl = document.getElementById("btn-login-submit-label");
-
-      if (!email || !email.includes("@")) {
-        setLoginStatus("Please enter a valid email address.", "error");
-        return;
-      }
-
-      // Server-side verification in Google Apps Script (authoritative)
-      if (IS_GAS_ENV && google.script.run.apiVerifyTeacherLogin) {
-        if (btn) { btn.disabled = true; btn.classList.add("opacity-70"); }
-        if (btnLbl) btnLbl.textContent = "Checking...";
-        setLoginStatus("");
-
-        google.script.run
-          .withSuccessHandler(res => {
-            if (btn) { btn.disabled = false; btn.classList.remove("opacity-70"); }
-            if (btnLbl) btnLbl.textContent = "Sign In";
-
-            if (res && res.ok && res.user) {
-              if (!findRegisteredGoogleAccount(res.user.email)) {
-                state.registeredAccounts.push(res.user);
-                safeStorage.setItem("id373_registered_google_accounts_v1", JSON.stringify(state.registeredAccounts));
-              }
-              if (pwInput) pwInput.value = "";
-              setLoginStatus("");
-              applyUserRoleSession({ email: res.user.email, name: res.user.name, role: res.user.role }, true);
-              return;
-            }
-
-            if (res && res.requirePassword) {
-              pwRow?.classList.remove("hidden");
-              setLoginStatus(res.message || "Masukkan password Admin untuk melanjutkan.", password ? "error" : "info");
-              pwInput?.focus();
-              return;
-            }
-
-            setLoginStatus((res && res.message) || "Email is not registered in Teachers.", "error");
-          })
-          .withFailureHandler(err => {
-            if (btn) { btn.disabled = false; btn.classList.remove("opacity-70"); }
-            if (btnLbl) btnLbl.textContent = "Sign In";
-            setLoginStatus("Failed to verify login: " + (err && err.message ? err.message : err), "error");
-          })
-          .apiVerifyTeacherLogin(email, getActiveSheetId(), password);
-        return;
-      }
-
-      // Local preview fallback (outside Google Apps Script)
-      const verifiedLocal = findRegisteredGoogleAccount(email);
-      if (!verifiedLocal) {
-        setLoginStatus("Email is not registered.", "error");
-        return;
-      }
-      if (verifiedLocal.role === "ADMIN") {
-        if (!password) {
-          pwRow?.classList.remove("hidden");
-          setLoginStatus("Admin account detected. Enter the Admin password to continue.", "info");
-          pwInput?.focus();
-          return;
-        }
-        if (password !== LOCAL_DEFAULT_ADMIN_PASSWORD) {
-          pwRow?.classList.remove("hidden");
-          setLoginStatus("Incorrect Admin password. Silakan coba lagi.", "error");
-          pwInput?.focus();
-          return;
-        }
-      }
-      if (pwInput) pwInput.value = "";
-      setLoginStatus("");
-      applyUserRoleSession({ email: verifiedLocal.email, name: verifiedLocal.name, role: verifiedLocal.role }, true);
-    }
 
     function logoutGoogleAccount() {
       state.currentUser = null;
@@ -3226,7 +2849,7 @@
       state.seriesList = merged;
       safeStorage.setItem("id373_series_list_v1", JSON.stringify(state.seriesList));
       refreshSeriesUI();
-      renderPeriodPickerScreen();
+      if (window.ID373ReactUI && window.ID373ReactUI.refresh) window.ID373ReactUI.refresh();
     }
 
     function fetchGlobalSeriesList(notify = false) {
@@ -3258,7 +2881,7 @@
         return;
       }
       if (notify) {
-        renderPeriodPickerScreen();
+        if (window.ID373ReactUI && window.ID373ReactUI.refresh) window.ID373ReactUI.refresh();
         showToast("Showing locally saved exam periods.", "info");
       }
     }
@@ -3279,80 +2902,6 @@
       }
     }
 
-    function renderPeriodPickerScreen() {
-      if (window.ID373ReactUI) window.ID373ReactUI.refresh();
-      const listEl = document.getElementById("period-picker-list");
-      if (!listEl) return;
-      const isAdmin = isAdminUser();
-      const user = state.currentUser || { name: "User", email: "", role: "INVIGILATOR" };
-
-      const nameEl = document.getElementById("period-picker-user-name");
-      const emailEl = document.getElementById("period-picker-user-email");
-      const roleBadge = document.getElementById("period-picker-role-badge");
-      const roleDesc = document.getElementById("period-picker-role-desc");
-      const heading = document.getElementById("period-picker-heading");
-      const sub = document.getElementById("period-picker-sub");
-      const adminCreateBox = document.getElementById("period-picker-admin-create");
-
-      if (nameEl) nameEl.textContent = user.name || user.email;
-      if (emailEl) emailEl.textContent = user.email || (isAdmin ? "Centre ID373 Admin" : "Read-Only Access");
-      if (roleBadge) {
-        roleBadge.textContent = isAdmin ? "Admin" : "Invigilator";
-        roleBadge.className = isAdmin
-          ? "px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/40 text-[10px] font-extrabold uppercase"
-          : "px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 text-[10px] font-extrabold uppercase";
-      }
-      if (roleDesc) {
-        roleDesc.textContent = isAdmin
-          ? "Choose an existing exam period or create a brand-new period with its own Google Sheet."
-          : "Select an exam period connected to Google Sheets to view schedules, seat plans, calendar & guidelines.";
-      }
-      if (heading) heading.textContent = isAdmin ? "Exam Periods" : "Available Exam Periods";
-      if (sub) {
-        sub.textContent = isAdmin
-          ? "All exam periods are listed below. Periods linked to Google Sheets sync across devices."
-          : "Only exam periods connected to a Google Sheet are displayed (read-only access).";
-      }
-      if (adminCreateBox) {
-        adminCreateBox.classList.toggle("hidden", !isAdmin);
-      }
-
-      const visible = getVisibleSeriesForCurrentUser();
-      if (visible.length === 0) {
-        listEl.innerHTML = `
-          <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200 text-center">
-            <div class="text-sm font-extrabold text-amber-900">No Connected Exam Periods</div>
-          </div>`;
-        scheduleLucideIcons();
-        return;
-      }
-
-      listEl.innerHTML = visible.map(s => {
-        const hasSheet = Boolean(s.sheetId && String(s.sheetId).trim());
-        const isCurrent = s.id === state.activeSeriesId;
-        const shortId = hasSheet ? (s.sheetId.length > 22 ? s.sheetId.slice(0, 18) + "…" : s.sheetId) : "";
-        return `
-          <button type="button" onclick="selectPeriodFromPicker('${escapeHtml(s.id)}')" class="w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 ${isCurrent ? "border-indigo-500 bg-indigo-50/70" : "border-slate-200 bg-white hover:border-indigo-400 hover:bg-slate-50"}">
-            <div class="min-w-0 flex-1 space-y-1">
-              <div class="flex items-center flex-wrap gap-2">
-                <span class="text-sm font-black text-slate-900 break-words">${escapeHtml(s.name)}</span>
-                ${hasSheet
-                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Google Sheet Linked</span>`
-                  : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Local Only</span>`}
-                ${isCurrent ? `<span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold">Active</span>` : ""}
-              </div>
-              ${hasSheet ? `<div class="text-[11px] font-mono text-slate-500 break-all">${escapeHtml(shortId)}</div>` : ""}
-            </div>
-            <span class="shrink-0 px-3 py-1.5 rounded-xl ${isCurrent ? "bg-indigo-600 text-white" : "bg-slate-900 text-white"} text-xs font-bold flex items-center gap-1">
-              <span>Open</span>
-              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-            </span>
-          </button>`;
-      }).join("");
-
-      scheduleLucideIcons();
-    }
-
     function selectPeriodFromPicker(seriesId) {
       const target = (state.seriesList || []).find(s => s.id === seriesId);
       if (!target) return showToast("Selected exam period not found.", "error");
@@ -3368,62 +2917,6 @@
       refreshAllViews();
       if (getActiveSheetId()) {
         syncFromGoogleSheets(false);
-      }
-    }
-
-    function createNewExamSeriesFromPicker() {
-      if (!requireAdminAction("create a new exam period")) return;
-      const nameInput = document.getElementById("picker-new-series-name");
-      const modeInput = document.getElementById("picker-new-series-mode");
-      const btn = document.getElementById("btn-picker-create-series");
-      const name = (nameInput?.value || "").trim();
-      const mode = modeInput?.value || "blank";
-      if (!name) return showToast("Please enter an Exam Period name.", "error");
-
-      const id = name.toUpperCase().replace(/[^A-Z0-9]+/g, "_") + "_" + Date.now();
-      const newEntry = { id, name, sheetId: "", sheetUrl: "" };
-      state.seriesList.push(newEntry);
-      state.activeSeriesId = id;
-
-      if (mode === "blank") {
-        state.candidates = [];
-        state.exams = [];
-        state.seatAssignments = {};
-        state.speakingSlots = [];
-        state.dispatches = [];
-      }
-
-      savePeriodStateToLocal();
-      refreshSeriesUI();
-      renderPeriodPickerScreen();
-      if (nameInput) nameInput.value = "";
-
-      if (IS_GAS_ENV && google.script.run.apiCreateSeriesSpreadsheet) {
-        if (btn) { btn.disabled = true; btn.classList.add("opacity-60"); }
-        showToast("Creating Google Spreadsheet in your Drive...", "info");
-        google.script.run
-          .withSuccessHandler(res => {
-            if (btn) { btn.disabled = false; btn.classList.remove("opacity-60"); }
-            if (res && res.sheetId) {
-              newEntry.sheetId = res.sheetId;
-              newEntry.sheetUrl = res.sheetUrl;
-              if (Array.isArray(res.seriesList)) {
-                mergeSeriesListFromServer(res.seriesList);
-              }
-              savePeriodStateToLocal();
-              persistSeriesListToServer();
-              refreshSeriesUI();
-              renderPeriodPickerScreen();
-              showToast(`Created "${name}" & connected new Google Sheet!`, "success");
-            }
-          })
-          .withFailureHandler(err => {
-            if (btn) { btn.disabled = false; btn.classList.remove("opacity-60"); }
-            showToast("Period created locally, but Sheet creation failed: " + (err.message || err), "error");
-          })
-          .apiCreateSeriesSpreadsheet(name, buildSyncPayload(), getAuthContext());
-      } else {
-        showToast(`Created exam period "${name}" (connect Google Apps Script to auto-create Drive Sheet).`, "success");
       }
     }
 
@@ -3544,25 +3037,35 @@
       refreshAllViews();
       closeNewSeriesModal();
 
+      const onSeriesCreated = (res) => {
+        if (res && res.sheetId) {
+          newEntry.sheetId = res.sheetId;
+          newEntry.sheetUrl = res.sheetUrl;
+          if (Array.isArray(res.seriesList)) {
+            mergeSeriesListFromServer(res.seriesList);
+          }
+          savePeriodStateToLocal();
+          persistSeriesListToServer();
+          refreshSeriesUI();
+          if (window.ID373ReactUI && window.ID373ReactUI.refresh) window.ID373ReactUI.refresh();
+          showToast(`Created period "${name}" & linked Google Sheet!`, "success");
+        }
+      };
+
       if (IS_GAS_ENV && google.script.run.apiCreateSeriesSpreadsheet) {
         showToast("Creating Google Spreadsheet in your Drive...", "info");
         google.script.run
-          .withSuccessHandler(res => {
-            if (res && res.sheetId) {
-              newEntry.sheetId = res.sheetId;
-              newEntry.sheetUrl = res.sheetUrl;
-              if (Array.isArray(res.seriesList)) {
-                mergeSeriesListFromServer(res.seriesList);
-              }
-              savePeriodStateToLocal();
-              persistSeriesListToServer();
-              refreshSeriesUI();
-              renderPeriodPickerScreen();
-              showToast(`Created period "${name}" & linked Google Sheet!`, "success");
-            }
-          })
+          .withSuccessHandler(onSeriesCreated)
           .withFailureHandler(err => showToast("Period created locally, but Sheet creation failed: " + (err.message || err), "error"))
           .apiCreateSeriesSpreadsheet(name, buildSyncPayload(), getAuthContext());
+      } else if (getGasApiUrl()) {
+        showToast("Creating Google Spreadsheet via API...", "info");
+        gasApiFetch("createSeries", { seriesName: name, payload: buildSyncPayload(), authCtx: getAuthContext() })
+          .then(res => {
+            if (res && res.ok === false) throw new Error(res.message || "Sheet creation failed");
+            onSeriesCreated(res);
+          })
+          .catch(err => showToast("Period created locally, but Sheet creation failed: " + (err.message || err), "error"));
       } else {
         showToast(`Created exam period "${name}".`, "success");
       }
@@ -3596,9 +3099,11 @@
       persistSeriesListToServer();
       if (IS_GAS_ENV && google.script.run.apiSetDefaultSheetId) {
         google.script.run.apiSetDefaultSheetId(cleanId, getAuthContext());
+      } else if (getGasApiUrl()) {
+        gasApiFetch("setDefaultSheetId", { sheetId: cleanId, authCtx: getAuthContext() }).catch(() => {});
       }
       refreshSeriesUI();
-      renderPeriodPickerScreen();
+      if (window.ID373ReactUI && window.ID373ReactUI.refresh) window.ID373ReactUI.refresh();
       closeSheetsModal();
       syncFromGoogleSheets(true);
     }
@@ -3606,31 +3111,46 @@
     function createSheetForCurrentPeriod() {
       if (!requireAdminAction("create a Google Sheet")) return;
       const active = getActiveSeries();
-      if (!IS_GAS_ENV || !google.script.run.apiCreateSeriesSpreadsheet) {
-        return showToast("Google Apps Script environment required to auto-create Drive Sheets.", "error");
-      }
-      showToast("Generating Google Spreadsheet...", "info");
-      google.script.run
-        .withSuccessHandler(res => {
-          if (res && res.sheetId) {
-            active.sheetId = res.sheetId;
-            active.sheetUrl = res.sheetUrl;
-            DEFAULT_SHEET_ID = res.sheetId;
-            if (Array.isArray(res.seriesList)) {
-              mergeSeriesListFromServer(res.seriesList);
-            }
-            savePeriodStateToLocal();
-            persistSeriesListToServer();
-            if (google.script.run.apiSetDefaultSheetId) {
-              google.script.run.apiSetDefaultSheetId(res.sheetId, getAuthContext());
-            }
-            refreshSeriesUI();
-            renderPeriodPickerScreen();
-            showToast("Google Sheet created and synced!", "success");
+      const onCreated = (res) => {
+        if (res && res.sheetId) {
+          active.sheetId = res.sheetId;
+          active.sheetUrl = res.sheetUrl;
+          DEFAULT_SHEET_ID = res.sheetId;
+          if (Array.isArray(res.seriesList)) {
+            mergeSeriesListFromServer(res.seriesList);
           }
-        })
-        .withFailureHandler(err => showToast("Failed: " + (err.message || err), "error"))
-        .apiCreateSeriesSpreadsheet(active.name, buildSyncPayload(), getAuthContext());
+          savePeriodStateToLocal();
+          persistSeriesListToServer();
+          if (IS_GAS_ENV && google.script.run.apiSetDefaultSheetId) {
+            google.script.run.apiSetDefaultSheetId(res.sheetId, getAuthContext());
+          } else if (getGasApiUrl()) {
+            gasApiFetch("setDefaultSheetId", { sheetId: res.sheetId, authCtx: getAuthContext() }).catch(() => {});
+          }
+          refreshSeriesUI();
+          if (window.ID373ReactUI && window.ID373ReactUI.refresh) window.ID373ReactUI.refresh();
+          showToast("Google Sheet created and synced!", "success");
+        }
+      };
+
+      if (IS_GAS_ENV && google.script.run.apiCreateSeriesSpreadsheet) {
+        showToast("Generating Google Spreadsheet...", "info");
+        google.script.run
+          .withSuccessHandler(onCreated)
+          .withFailureHandler(err => showToast("Failed: " + (err.message || err), "error"))
+          .apiCreateSeriesSpreadsheet(active.name, buildSyncPayload(), getAuthContext());
+        return;
+      }
+      if (getGasApiUrl()) {
+        showToast("Generating Google Spreadsheet via API...", "info");
+        gasApiFetch("createSeries", { seriesName: active.name, payload: buildSyncPayload(), authCtx: getAuthContext() })
+          .then(res => {
+            if (res && res.ok === false) throw new Error(res.message || "Failed to create Google Sheet");
+            onCreated(res);
+          })
+          .catch(err => showToast("Failed: " + (err.message || err), "error"));
+        return;
+      }
+      showToast("Set Google Apps Script API URL first to create Drive Sheets.", "error");
     }
 
     function buildSyncPayload() {
@@ -4861,10 +4381,6 @@
         delBtn?.classList.add("hidden");
       }
       document.getElementById("add-exam-modal")?.classList.remove("hidden");
-    }
-
-    function openAddExamModal() {
-      openExamPaperModal(-1);
     }
 
     function closeAddExamModal() {
@@ -6264,82 +5780,6 @@
     }
 
     // ==================== INITIALIZATION ====================
-    function id373SetBootMsg(msg) {
-      const el = document.getElementById("boot-login-msg");
-      if (!el) return;
-      if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
-      el.classList.remove("hidden");
-      el.textContent = msg;
-    }
-
-    function id373ToggleBootAdminForm() {
-      const form = document.getElementById("boot-admin-pw-form");
-      if (!form) return;
-      form.classList.remove("hidden");
-      id373SetBootMsg("");
-      document.getElementById("boot-admin-pw-input")?.focus();
-    }
-
-    function id373FallbackInvigilator() {
-      try {
-        document.getElementById("id373-static-boot-login")?.remove();
-        applyUserRoleSession({ email: "", name: "Invigilator", role: "INVIGILATOR" }, true);
-        if (!window.ID373ReactUI) {
-          switchTab("schedule");
-          refreshSeriesUI();
-          refreshAllViews();
-          if (getActiveSheetId()) syncFromGoogleSheets(false);
-        }
-      } catch (e) {
-        console.error("Fallback Invigilator login failed:", e);
-      }
-    }
-
-    function id373FallbackAdminSubmit() {
-      const input = document.getElementById("boot-admin-pw-input");
-      const btn = document.getElementById("boot-admin-submit-btn");
-      const p = input ? input.value : "";
-      if (!p) { id373SetBootMsg("Please enter the Admin password."); return; }
-
-      if (IS_GAS_ENV && google.script.run.apiVerifyAdminPassword) {
-        if (btn) { btn.disabled = true; btn.textContent = "Checking..."; }
-        id373SetBootMsg("");
-        google.script.run
-          .withSuccessHandler(function (res) {
-            if (btn) { btn.disabled = false; btn.textContent = "Sign In as Admin"; }
-            if (res && res.ok) {
-              state.adminSessionPassword = p;
-              document.getElementById("id373-static-boot-login")?.remove();
-              applyUserRoleSession(res.user || { email: "", name: "Exams Officer (Admin)", role: "ADMIN" }, false);
-              if (!window.ID373ReactUI) {
-                switchTab("dashboard");
-                refreshSeriesUI();
-                refreshAllViews();
-                if (getActiveSheetId()) syncFromGoogleSheets(false);
-              }
-            } else {
-              id373SetBootMsg((res && res.message) || "Incorrect Admin password.");
-            }
-          })
-          .withFailureHandler(function (err) {
-            if (btn) { btn.disabled = false; btn.textContent = "Sign In as Admin"; }
-            id373SetBootMsg("Failed: " + (err && err.message ? err.message : err));
-          })
-          .apiVerifyAdminPassword(p);
-      } else if (p === "admin373") {
-        state.adminSessionPassword = p;
-        document.getElementById("id373-static-boot-login")?.remove();
-        applyUserRoleSession({ email: "", name: "Exams Officer (Admin)", role: "ADMIN" }, false);
-        if (!window.ID373ReactUI) {
-          switchTab("dashboard");
-          refreshSeriesUI();
-          refreshAllViews();
-        }
-      } else {
-        id373SetBootMsg("Incorrect Admin password. Please try again.");
-      }
-    }
-
     document.addEventListener("DOMContentLoaded", () => {
       try { loadAuthConfig(); } catch (e) { console.error("loadAuthConfig error:", e); }
       try { refreshSeriesUI(); } catch (e) { console.error("refreshSeriesUI error:", e); }
@@ -6492,6 +5932,28 @@
             if (pill) { pill.textContent = "Failed"; pill.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800"; }
             showToast("Connection failed: " + (err.message || err), "error");
           });
+      };
+
+      window.portalCopyAutoConnectLink = function () {
+        const url = getGasApiUrl();
+        if (!url) {
+          showToast("Save a Google Apps Script API URL first.", "error");
+          return;
+        }
+        const shareLink = window.location.origin + window.location.pathname + "?api=" + encodeURIComponent(url);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareLink)
+            .then(() => showToast("Auto-connect link copied! Open it on any device.", "success"))
+            .catch(() => {
+              const inp = document.getElementById("portal-api-url-input");
+              if (inp) { inp.value = shareLink; inp.select(); }
+              showToast("Link placed in box — press Ctrl+C to copy.", "info");
+            });
+        } else {
+          const inp = document.getElementById("portal-api-url-input");
+          if (inp) { inp.value = shareLink; inp.select(); }
+          showToast("Link placed in box — press Ctrl+C to copy.", "info");
+        }
       };
 
       window.portalShowAdminPassword = function () {
