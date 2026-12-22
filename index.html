@@ -388,7 +388,7 @@
     @page { size: A4 portrait; margin: 10mm; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col lg:flex-row antialiased selection:bg-indigo-100 selection:text-indigo-900">
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
   <!-- ==================== MODERN 3D / NEUMORPHIC / GLASS PORTAL ==================== -->
   <div id="react-auth-root" class="no-print">
@@ -503,127 +503,97 @@
     </div>
   </div>
 
-  <!-- Mobile Header -->
-  <header class="lg:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md no-print">
-    <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-extrabold text-sm tracking-tight shadow-inner">ID373</div>
-      <div>
-        <div class="flex items-center gap-1.5">
-          <h1 class="text-sm font-bold leading-tight">IPH SCHOOLS 2</h1>
-          <span id="mobile-role-badge" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] font-extrabold uppercase tracking-wider">Admin</span>
-        </div>
-        <p id="mobile-series-label" class="text-[11px] text-slate-300">May–June 2027 • Zone 4</p>
-      </div>
-    </div>
-    <button id="mobile-menu-btn" onclick="toggleMobileSidebar()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">
-      <i data-lucide="menu" class="w-5 h-5"></i>
-    </button>
-  </header>
-
-  <!-- Sidebar Navigation -->
-  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-slate-900 text-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:flex-shrink-0 transition-transform duration-200 ease-in-out flex flex-col justify-between border-r border-slate-800 no-print">
-    <div class="overflow-y-auto">
-      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center font-extrabold text-white text-sm shadow-lg">ID373</div>
-          <div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-400">Cambridge Centre</span>
-              <span id="sidebar-role-badge" class="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] font-extrabold uppercase tracking-wider">Admin Portal</span>
-            </div>
-            <h1 class="text-base font-bold text-white leading-tight mt-0.5">IPH SCHOOLS 2</h1>
-            <p id="sidebar-series-label" class="text-xs text-slate-300">May–June 2027 • Zone 4</p>
-          </div>
-        </div>
-        <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <!-- Exam Period Switcher -->
-      <div class="px-4 pt-4 pb-1">
-        <div class="p-2.5 rounded-xl bg-slate-800/90 border border-slate-700/80 space-y-1.5">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-300">Exam Period</span>
-            <div class="flex items-center gap-2">
-              <button onclick="openPeriodPickerScreen()" class="text-[10px] font-bold text-slate-300 hover:text-white underline-offset-2 hover:underline">All</button>
-              <button onclick="openNewSeriesModal()" class="admin-only-control text-[10px] font-bold text-indigo-300 hover:text-indigo-200 flex items-center gap-0.5">
-                <i data-lucide="plus" class="w-3 h-3"></i>
-                <span>New</span>
-              </button>
-            </div>
-          </div>
-          <select id="series-switcher-select" onchange="switchExamSeries(this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"></select>
-        </div>
-      </div>
-
-      <!-- Navigation Links -->
-      <nav class="p-4 space-y-1.5">
-        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn admin-only-nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-indigo-600 text-white shadow-sm">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-          <span>Dashboard & Sync</span>
-        </button>
-        <button onclick="switchTab('candidates')" data-tab="candidates" class="nav-btn admin-only-nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition-all">
-          <i data-lucide="users" class="w-4 h-4"></i>
-          <span>Candidates & Matrix</span>
-        </button>
-        <button onclick="switchTab('schedule')" data-tab="schedule" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition-all">
-          <i data-lucide="clipboard-list" class="w-4 h-4"></i>
-          <span>Exam & Invigilators</span>
-        </button>
-        <button onclick="switchTab('seatplan')" data-tab="seatplan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition-all">
-          <i data-lucide="grid" class="w-4 h-4"></i>
-          <span>Seat Plan</span>
-        </button>
-        <button onclick="switchTab('namecards')" data-tab="namecards" class="nav-btn admin-only-nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition-all">
-          <i data-lucide="id-card" class="w-4 h-4"></i>
-          <span>Name Card</span>
-        </button>
-        <button onclick="switchTab('calendar')" data-tab="calendar" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition-all">
-          <i data-lucide="calendar-days" class="w-4 h-4"></i>
-          <span>Exam Calendar</span>
-        </button>
-        <button onclick="switchTab('speaking')" data-tab="speaking" class="nav-btn admin-only-nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition-all">
-          <i data-lucide="mic" class="w-4 h-4"></i>
-          <span>Speaking Test Schedule</span>
-        </button>
-        <button onclick="switchTab('dispatch')" data-tab="dispatch" class="nav-btn admin-only-nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition-all">
-          <i data-lucide="package-check" class="w-4 h-4"></i>
-          <span>Script Dispatch Tracker</span>
-        </button>
-        <button onclick="switchTab('guidelines')" data-tab="guidelines" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition-all">
-          <i data-lucide="book-open-check" class="w-4 h-4"></i>
-          <span>Invigilator Guidelines</span>
-        </button>
-      </nav>
-    </div>
-
-    <!-- Bottom User & Sync Panel -->
-    <div class="p-4 m-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 space-y-3">
-      <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-700/80">
+  <!-- Top Navigation Bar -->
+  <header id="top-navbar" class="sticky top-0 z-30 bg-slate-900 text-slate-200 border-b border-slate-800 shadow-md no-print">
+    <!-- Row 1: Brand, Exam Period Switcher, Sync & User -->
+    <div class="px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center font-extrabold text-white text-xs sm:text-sm tracking-tight shadow-md shrink-0">ID373</div>
         <div class="min-w-0">
-          <div id="sidebar-user-name" class="text-xs font-extrabold text-white truncate">Signed In User</div>
-          <div id="sidebar-user-email" class="text-[10px] text-slate-300 truncate">user@iphschools.sch.id</div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h1 class="text-sm sm:text-base font-bold text-white leading-tight">IPH SCHOOLS 2</h1>
+            <span id="sidebar-role-badge" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] font-extrabold uppercase tracking-wider">Admin Portal</span>
+            <span id="mobile-role-badge" class="hidden">Admin</span>
+          </div>
+          <p id="sidebar-series-label" class="text-[11px] text-slate-300 truncate">May–June 2027 • Zone 4</p>
+          <p id="mobile-series-label" class="hidden">May–June 2027 • Zone 4</p>
         </div>
-        <button onclick="logoutGoogleAccount()" title="Sign out" class="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/30 text-[10px] font-bold shrink-0">Sign Out</button>
       </div>
 
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-semibold text-slate-200">Period Sheet Sync</span>
-        <span id="sidebar-sync-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30">
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-          Local Cache
-        </span>
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Exam Period Switcher -->
+        <div class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-800/90 border border-slate-700/80">
+          <select id="series-switcher-select" onchange="switchExamSeries(this.value)" class="max-w-[165px] sm:max-w-[200px] px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"></select>
+          <button onclick="openPeriodPickerScreen()" class="px-2 py-1 rounded-lg text-[10px] font-bold text-slate-300 hover:text-white hover:bg-slate-700/70">All</button>
+          <button onclick="openNewSeriesModal()" class="admin-only-control px-2 py-1 rounded-lg text-[10px] font-bold text-indigo-300 hover:text-indigo-200 hover:bg-slate-700/70 flex items-center gap-0.5">
+            <i data-lucide="plus" class="w-3 h-3"></i>
+            <span class="hidden sm:inline">New</span>
+          </button>
+        </div>
+
+        <!-- Sheet Sync Status -->
+        <div class="flex items-center gap-1.5">
+          <span id="sidebar-sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            Local Cache
+          </span>
+          <span id="sidebar-sync-desc" class="hidden">Link or create a Google Sheet to sync data across devices.</span>
+          <button onclick="openSheetsModal()" title="Configure Period Sheet" class="admin-only-control p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700/80 transition-colors">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- User & Sign Out -->
+        <div class="flex items-center gap-2 pl-2 border-l border-slate-700/80">
+          <div class="hidden md:block min-w-0 text-right">
+            <div id="sidebar-user-name" class="text-[11px] font-extrabold text-white truncate max-w-[140px]">Signed In User</div>
+            <div id="sidebar-user-email" class="hidden">user@iphschools.sch.id</div>
+          </div>
+          <button onclick="logoutGoogleAccount()" title="Sign out" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/30 text-[10px] font-bold shrink-0">Sign Out</button>
+        </div>
       </div>
-      <p id="sidebar-sync-desc" class="text-[11px] text-slate-300 leading-relaxed">
-        Link or create a Google Sheet to sync data across devices.
-      </p>
-      <button onclick="openSheetsModal()" class="admin-only-control w-full py-2 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
-        <i data-lucide="database" class="w-3.5 h-3.5 text-emerald-400"></i>
-        <span>Configure Period Sheet</span>
-      </button>
     </div>
-  </aside>
+
+    <!-- Row 2: Horizontal Navigation Tabs -->
+    <nav id="top-nav-tabs" class="px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn admin-only-nav shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-indigo-600 text-white shadow-sm">
+        <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+        <span>Dashboard</span>
+      </button>
+      <button onclick="switchTab('candidates')" data-tab="candidates" class="nav-btn admin-only-nav shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-slate-800 hover:text-white transition-all">
+        <i data-lucide="users" class="w-3.5 h-3.5"></i>
+        <span>Candidates</span>
+      </button>
+      <button onclick="switchTab('schedule')" data-tab="schedule" class="nav-btn shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-slate-800 hover:text-white transition-all">
+        <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+        <span>Schedule</span>
+      </button>
+      <button onclick="switchTab('seatplan')" data-tab="seatplan" class="nav-btn shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-slate-800 hover:text-white transition-all">
+        <i data-lucide="grid" class="w-3.5 h-3.5"></i>
+        <span>Seat Plan</span>
+      </button>
+      <button onclick="switchTab('namecards')" data-tab="namecards" class="nav-btn admin-only-nav shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-slate-800 hover:text-white transition-all">
+        <i data-lucide="id-card" class="w-3.5 h-3.5"></i>
+        <span>Name Card</span>
+      </button>
+      <button onclick="switchTab('calendar')" data-tab="calendar" class="nav-btn shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-slate-800 hover:text-white transition-all">
+        <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+        <span>Calendar</span>
+      </button>
+      <button onclick="switchTab('speaking')" data-tab="speaking" class="nav-btn admin-only-nav shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-slate-800 hover:text-white transition-all">
+        <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+        <span>Speaking</span>
+      </button>
+      <button onclick="switchTab('dispatch')" data-tab="dispatch" class="nav-btn admin-only-nav shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-slate-800 hover:text-white transition-all">
+        <i data-lucide="package-check" class="w-3.5 h-3.5"></i>
+        <span>Dispatch</span>
+      </button>
+      <button onclick="switchTab('guidelines')" data-tab="guidelines" class="nav-btn shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 hover:bg-slate-800 hover:text-white transition-all">
+        <i data-lucide="book-open-check" class="w-3.5 h-3.5"></i>
+        <span>Guidelines</span>
+      </button>
+    </nav>
+  </header>
 
   <!-- Main Workspace -->
   <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
@@ -831,7 +801,34 @@
             </div>
           </div>
 
-          <!-- Group 1: IGCSE & AS/A Level -->
+          <!-- Sub-tab Switcher: Candidate Profiles vs Selected Subjects -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 gap-1">
+              <button type="button" id="cand-subtab-btn-profile" onclick="switchCandidatesSubtab('profile')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition-all">
+                Candidate Profiles
+              </button>
+              <button type="button" id="cand-subtab-btn-subjects" onclick="switchCandidatesSubtab('subjects')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:bg-white transition-all">
+                Selected Subjects
+              </button>
+            </div>
+            <div id="cand-subjects-filter-bar" class="hidden flex flex-wrap items-center gap-2">
+              <select id="cand-subj-filter" onchange="onCandidateSubjectFilterChange()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800">
+                <option value="">All Subjects</option>
+              </select>
+              <select id="cand-tier-filter" onchange="onCandidateSubjectFilterChange()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800">
+                <option value="">All Levels / Tiers</option>
+                <option value="IGCSE">IGCSE</option>
+                <option value="AS/A Level">AS/A Level</option>
+                <option value="Lower Secondary Checkpoint">LS Checkpoint</option>
+                <option value="Primary Checkpoint">Primary Checkpoint</option>
+                <option value="Core">Tier: Core</option>
+                <option value="Extended">Tier: Extended</option>
+                <option value="Taken">Tier: Taken</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Group 1: IGCSE & AS/A Level (Profile only) -->
           <div id="cand-section-qual" class="space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
@@ -857,14 +854,13 @@
                     <th class="py-2.5 px-2.5">1st Language English</th>
                     <th class="py-2.5 px-2.5">School/Private Indicator</th>
                     <th class="py-2.5 px-2.5">Exam Type</th>
-                    <th class="py-2.5 px-3">Selected Subjects</th>
-                    <th class="py-2.5 px-2.5 text-center">Total</th>
                     <th class="py-2.5 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="candidates-qual-tbody" class="divide-y divide-slate-200 bg-white text-slate-900"></tbody>
               </table>
             </div>
+            <div id="cand-qual-pagination"></div>
           </div>
 
           <!-- Group 2: Checkpoint (Lower Secondary & Primary) -->
@@ -893,14 +889,34 @@
                     <th class="py-2.5 px-2.5">1st Language English</th>
                     <th class="py-2.5 px-2.5">School/Private Indicator</th>
                     <th class="py-2.5 px-2.5">Checkpoint Level</th>
-                    <th class="py-2.5 px-3">Selected Subjects</th>
-                    <th class="py-2.5 px-2.5 text-center">Total</th>
                     <th class="py-2.5 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="candidates-cp-tbody" class="divide-y divide-slate-200 bg-white text-slate-900"></tbody>
               </table>
             </div>
+            <div id="cand-cp-pagination"></div>
+          </div>
+
+          <!-- Sub-tab 2: Selected Subjects (Dropdown Subject & Level) -->
+          <div id="cand-section-subjects" class="hidden space-y-2.5">
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-900 text-white text-[10px] font-bold uppercase tracking-wider">
+                    <th class="py-2.5 px-3 whitespace-nowrap">Candidate #</th>
+                    <th class="py-2.5 px-3 whitespace-nowrap">Name</th>
+                    <th class="py-2.5 px-2.5 whitespace-nowrap">Exam Type</th>
+                    <th class="py-2.5 px-3">Selected Subjects</th>
+                    <th class="py-2.5 px-3 whitespace-nowrap">Assign Subject &amp; Level</th>
+                    <th class="py-2.5 px-2.5 text-center whitespace-nowrap">Total</th>
+                    <th class="py-2.5 px-3 text-right whitespace-nowrap">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="candidates-subjects-tbody" class="divide-y divide-slate-200 bg-white text-slate-900"></tbody>
+              </table>
+            </div>
+            <div id="cand-subjects-pagination"></div>
           </div>
 
           <div id="candidates-tfoot" class="px-3 py-2.5 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs border border-slate-200"></div>
@@ -996,6 +1012,7 @@
               <tbody id="schedule-tbody" class="divide-y divide-slate-200 bg-white text-slate-900"></tbody>
             </table>
           </div>
+          <div id="schedule-pagination"></div>
         </div>
       </section>
 
@@ -1338,6 +1355,7 @@
             </div>
           </div>
           <div id="speaking-schedule-container"></div>
+          <div id="speaking-pagination"></div>
         </div>
       </section>
 
@@ -1355,6 +1373,7 @@
             </div>
           </div>
           <div id="dispatch-list-container" class="space-y-3"></div>
+          <div id="dispatch-pagination"></div>
         </div>
       </section>
 
@@ -2143,7 +2162,7 @@
     const IS_GAS_ENV = typeof google !== "undefined" && google.script && google.script.run;
     let DEFAULT_SHEET_ID = "1YKc0SARfphllxa8-oNby-pJ0_3hZfTlTla0Liy-Uqns";
     // Paste your deployed Google Apps Script Web App URL here to auto-connect from GitHub Pages:
-    const DEFAULT_GAS_API_URL = "";
+    const DEFAULT_GAS_API_URL = "https://script.google.com/macros/s/AKfycbxE18-adS8VSzZPMKOX6AL48YktEMS8UORxRj9_69N-wrUtJVyWbgLjlnXypoI7qLpy2w/exec";
 
     function getGasApiUrl() {
       try {
@@ -2485,6 +2504,8 @@
       if (syncDot && dotClass) syncDot.className = "w-2 h-2 rounded-full " + dotClass;
     }
 
+    const _pulledSeriesIds = {};
+
     function scheduleAutoPushToSheets() {
       if (_isApplyingRemotePull) return;
       if (!isAdminUser()) return;
@@ -2492,6 +2513,9 @@
       if (!sheetId) return;
       const hasBackend = (IS_GAS_ENV && google.script.run.apiPushAllPeriodData) || Boolean(getGasApiUrl());
       if (!hasBackend) return;
+      const activeId = state.activeSeriesId || "MAY_JUNE_2027";
+      const hasLocalCache = Boolean(safeStorage.getItem(`id373_period_data_${activeId}`));
+      if (!_pulledSeriesIds[activeId] && !hasLocalCache) return;
 
       updateSyncStatusBadge("Unsaved edits…", "bg-amber-500");
       if (_autoPushTimer) clearTimeout(_autoPushTimer);
@@ -2543,9 +2567,20 @@
           return;
         } catch (e) {}
       }
-      state.candidates = JSON.parse(JSON.stringify(INITIAL_CANDIDATES));
-      state.exams = JSON.parse(JSON.stringify(INITIAL_EXAMS));
-      state.seatAssignments = {};
+      const seriesObj = (state.seriesList || []).find(s => s.id === seriesId);
+      const willPullRemote = Boolean(
+        seriesObj && seriesObj.sheetId && String(seriesObj.sheetId).trim() &&
+        ((IS_GAS_ENV && google.script.run.apiPullAllPeriodData) || getGasApiUrl())
+      );
+      if (willPullRemote) {
+        state.candidates = [];
+        state.exams = [];
+        state.seatAssignments = {};
+      } else {
+        state.candidates = JSON.parse(JSON.stringify(INITIAL_CANDIDATES));
+        state.exams = JSON.parse(JSON.stringify(INITIAL_EXAMS));
+        state.seatAssignments = {};
+      }
       state.speakingSlots = [];
       state.dispatches = [];
       state.guidelineCategories = JSON.parse(JSON.stringify(DEFAULT_GUIDELINE_CATEGORIES));
@@ -2768,10 +2803,13 @@
         if (defSeries && !defSeries.sheetId) {
           defSeries.sheetId = DEFAULT_SHEET_ID;
           defSeries.sheetUrl = `https://docs.google.com/spreadsheets/d/${DEFAULT_SHEET_ID}`;
-          savePeriodStateToLocal();
+          safeStorage.setItem("id373_series_list_v1", JSON.stringify(state.seriesList));
         }
         refreshSeriesUI();
         if (window.ID373ReactUI && window.ID373ReactUI.refresh) window.ID373ReactUI.refresh();
+        if (getActiveSheetId()) {
+          syncFromGoogleSheets(false);
+        }
       };
 
       if (IS_GAS_ENV && google.script.run.apiGetDefaultSheetId) {
@@ -2916,7 +2954,8 @@
       refreshSeriesUI();
       refreshAllViews();
       if (getActiveSheetId()) {
-        syncFromGoogleSheets(false);
+        const hasCache = Boolean(safeStorage.getItem(`id373_period_data_${seriesId}`));
+        syncFromGoogleSheets(!hasCache);
       }
     }
 
@@ -3299,7 +3338,9 @@
             if (res.schoolLogo) state.schoolLogo = res.schoolLogo;
             if (res.cambridgeLogo) state.cambridgeLogo = res.cambridgeLogo;
 
-            savePeriodStateToLocal();
+            _pulledSeriesIds[state.activeSeriesId || "MAY_JUNE_2027"] = true;
+            savePeriodStateToLocal(true);
+            updateSyncStatusBadge("Synced ✓", "bg-emerald-500");
             refreshAllViews();
             if (notify) showToast(`Pulled ${state.exams.length} exam papers & ${state.candidates.length} candidates from Google Sheets!`, "success");
           } catch (parseErr) {
@@ -3309,12 +3350,16 @@
           }
       };
 
+      updateSyncStatusBadge("Syncing…", "bg-sky-500");
       if (notify) showToast("Pulling data from Google Sheets...", "info");
 
       if (IS_GAS_ENV && google.script.run.apiPullAllPeriodData) {
         google.script.run
           .withSuccessHandler(handlePullSuccess)
-          .withFailureHandler(err => showToast("Pull failed: " + (err && err.message ? err.message : err), "error"))
+          .withFailureHandler(err => {
+            updateSyncStatusBadge("Pull failed", "bg-rose-500");
+            showToast("Pull failed: " + (err && err.message ? err.message : err), "error");
+          })
           .apiPullAllPeriodData(sheetId, getAuthContext());
         return;
       }
@@ -3325,7 +3370,10 @@
             if (res && res.ok === false && res.message) throw new Error(res.message);
             handlePullSuccess(res);
           })
-          .catch(err => showToast("Pull failed: " + (err && err.message ? err.message : err), "error"));
+          .catch(err => {
+            updateSyncStatusBadge("Pull failed", "bg-rose-500");
+            showToast("Pull failed: " + (err && err.message ? err.message : err), "error");
+          });
         return;
       }
 
@@ -3356,6 +3404,97 @@
         _lucideRaf = null;
         try { lucide.createIcons(); } catch (e) {}
       });
+    }
+
+    // ==================== PAGINATION ENGINE ====================
+    const id373PagerState = {
+      candQual: { page: 1, size: 15 },
+      candCp: { page: 1, size: 15 },
+      candSubjects: { page: 1, size: 15 },
+      schedule: { page: 1, size: 20 },
+      speaking: { page: 1, size: 20 },
+      dispatch: { page: 1, size: 10 }
+    };
+
+    function paginateItems(key, items) {
+      const cfg = id373PagerState[key] || { page: 1, size: 20 };
+      const total = items.length;
+      if (cfg.size <= 0 || total <= cfg.size) {
+        cfg.page = 1;
+        return { slice: items, page: 1, totalPages: 1, start: total === 0 ? 0 : 1, end: total, total, size: cfg.size };
+      }
+      const totalPages = Math.max(1, Math.ceil(total / cfg.size));
+      if (cfg.page > totalPages) cfg.page = totalPages;
+      if (cfg.page < 1) cfg.page = 1;
+      const startIdx = (cfg.page - 1) * cfg.size;
+      const endIdx = Math.min(total, startIdx + cfg.size);
+      return { slice: items.slice(startIdx, endIdx), page: cfg.page, totalPages, start: startIdx + 1, end: endIdx, total, size: cfg.size };
+    }
+
+    function setPagerPage(key, page) {
+      if (!id373PagerState[key]) return;
+      id373PagerState[key].page = page;
+      rerenderPagerKey(key);
+    }
+
+    function setPagerSize(key, val) {
+      if (!id373PagerState[key]) return;
+      id373PagerState[key].size = Number(val) || 0;
+      id373PagerState[key].page = 1;
+      rerenderPagerKey(key);
+    }
+
+    function rerenderPagerKey(key) {
+      if (key === "candQual" || key === "candCp" || key === "candSubjects") renderCandidatesTable();
+      else if (key === "schedule") renderScheduleView();
+      else if (key === "speaking") renderSpeakingSchedule();
+      else if (key === "dispatch") renderDispatchList();
+    }
+
+    function renderPaginationBar(key, meta, containerId) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      if (meta.total === 0) {
+        el.innerHTML = "";
+        return;
+      }
+      const sizeOpts = [10, 15, 20, 50, 0].map(v =>
+        `<option value="${v}" ${meta.size === v ? "selected" : ""}>${v === 0 ? "All" : v + " / page"}</option>`
+      ).join("");
+
+      const pages = [];
+      const tp = meta.totalPages;
+      const cp = meta.page;
+      if (tp <= 7) {
+        for (let p = 1; p <= tp; p++) pages.push(p);
+      } else {
+        pages.push(1);
+        if (cp > 3) pages.push("...");
+        for (let p = Math.max(2, cp - 1); p <= Math.min(tp - 1, cp + 1); p++) pages.push(p);
+        if (cp < tp - 2) pages.push("...");
+        pages.push(tp);
+      }
+
+      const pageBtns = tp > 1 ? pages.map(p => {
+        if (p === "...") return `<span class="px-1.5 text-slate-400 text-[11px] font-bold">…</span>`;
+        const active = p === cp;
+        return `<button type="button" onclick="setPagerPage('${key}', ${p})" class="min-w-[28px] h-7 px-2 rounded-lg text-[11px] font-bold border transition-colors ${active ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"}">${p}</button>`;
+      }).join("") : "";
+
+      el.innerHTML = `
+        <div class="mt-2.5 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-700">
+          <div class="flex items-center gap-2 font-semibold">
+            <span>Showing <strong class="text-slate-900">${meta.start}–${meta.end}</strong> of <strong class="text-slate-900">${meta.total}</strong></span>
+            <select onchange="setPagerSize('${key}', this.value)" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-bold text-slate-800">${sizeOpts}</select>
+          </div>
+          ${tp > 1 ? `
+          <div class="flex items-center gap-1">
+            <button type="button" ${cp <= 1 ? "disabled" : ""} onclick="setPagerPage('${key}', ${cp - 1})" class="px-2.5 h-7 rounded-lg border border-slate-300 bg-white font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed">Prev</button>
+            ${pageBtns}
+            <button type="button" ${cp >= tp ? "disabled" : ""} onclick="setPagerPage('${key}', ${cp + 1})" class="px-2.5 h-7 rounded-lg border border-slate-300 bg-white font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed">Next</button>
+          </div>` : ""}
+        </div>
+      `;
     }
 
     function switchTab(tabName) {
@@ -3540,15 +3679,77 @@
       return examType === "Lower Secondary Checkpoint" || examType === "Primary Checkpoint";
     }
 
-    function buildCandidateRowHtml(c) {
-      const enrolledList = SUBJECT_META.filter(s => c.subjects && c.subjects[s.key] && c.subjects[s.key] !== "None");
-      const badges = enrolledList.map(s => {
-        const hex = getSubjectHex(s.key);
-        const tierVal = c.subjects[s.key];
-        const tierTag = tierVal && tierVal !== "Taken" ? ` (${tierVal})` : "";
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold text-white" style="background-color:${hex}">${escapeHtml(s.key)}${escapeHtml(tierTag)}</span>`;
-      }).join(" ");
+    let _candSubtab = "profile";
 
+    function switchCandidatesSubtab(tab) {
+      _candSubtab = tab === "subjects" ? "subjects" : "profile";
+      const isSubj = _candSubtab === "subjects";
+      const qualSec = document.getElementById("cand-section-qual");
+      const cpSec = document.getElementById("cand-section-cp");
+      const subjSec = document.getElementById("cand-section-subjects");
+      const filterBar = document.getElementById("cand-subjects-filter-bar");
+      const btnProf = document.getElementById("cand-subtab-btn-profile");
+      const btnSubj = document.getElementById("cand-subtab-btn-subjects");
+
+      if (qualSec) qualSec.classList.toggle("hidden", isSubj);
+      if (cpSec) cpSec.classList.toggle("hidden", isSubj);
+      if (subjSec) subjSec.classList.toggle("hidden", !isSubj);
+      if (filterBar) filterBar.classList.toggle("hidden", !isSubj);
+
+      if (btnProf) {
+        btnProf.className = !isSubj
+          ? "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition-all"
+          : "px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:bg-white transition-all";
+      }
+      if (btnSubj) {
+        btnSubj.className = isSubj
+          ? "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition-all"
+          : "px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:bg-white transition-all";
+      }
+      populateCandidateSubjectFilter();
+      renderCandidatesTable();
+    }
+
+    function populateCandidateSubjectFilter() {
+      const sel = document.getElementById("cand-subj-filter");
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">All Subjects</option>` +
+        SUBJECT_META.map(s => `<option value="${escapeHtml(s.key)}">${escapeHtml(s.name || s.key)}</option>`).join("");
+      if (prev) sel.value = prev;
+    }
+
+    function onCandidateSubjectFilterChange() {
+      if (id373PagerState.candSubjects) id373PagerState.candSubjects.page = 1;
+      renderCandidatesTable();
+    }
+
+    function assignCandidateSubjectInline(candIdx) {
+      if (!requireAdminAction("update candidate subjects")) return;
+      const c = state.candidates[candIdx];
+      if (!c) return;
+      const subjEl = document.getElementById(`inline-subj-sel-${candIdx}`);
+      const tierEl = document.getElementById(`inline-tier-sel-${candIdx}`);
+      const subjKey = subjEl ? subjEl.value : "";
+      const tierVal = tierEl ? tierEl.value : "Taken";
+      if (!subjKey) return showToast("Choose a subject first.", "error");
+      if (!c.subjects || typeof c.subjects !== "object") c.subjects = {};
+      c.subjects[subjKey] = tierVal || "Taken";
+      savePeriodStateToLocal();
+      renderCandidatesTable();
+      showToast(`Assigned ${subjKey} (${tierVal}) to ${c.name}.`, "success");
+    }
+
+    function removeCandidateSubjectInline(candIdx, subjKey) {
+      if (!requireAdminAction("update candidate subjects")) return;
+      const c = state.candidates[candIdx];
+      if (!c || !c.subjects) return;
+      delete c.subjects[subjKey];
+      savePeriodStateToLocal();
+      renderCandidatesTable();
+    }
+
+    function buildCandidateRowHtml(c) {
       const isCp = isCheckpointLevel(c.examType);
       const levelPillClass = isCp
         ? "bg-teal-50 text-teal-900 border-teal-200"
@@ -3576,8 +3777,6 @@
           <td class="py-2.5 px-2.5">
             <span class="inline-flex px-2 py-0.5 rounded-md border text-[11px] font-bold ${levelPillClass}">${escapeHtml(c.examType)}</span>
           </td>
-          <td class="py-2.5 px-3"><div class="flex flex-wrap gap-1 min-w-[140px]">${badges || '<span class="text-slate-500">None</span>'}</div></td>
-          <td class="py-2.5 px-2.5 text-center font-extrabold text-slate-900">${enrolledList.length}</td>
           <td class="py-2.5 px-3 text-right space-x-1">
             <button onclick="openCandidateDetailModal(${c._origIdx})" title="View Profile & Exam Card" class="p-1.5 rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">
               <i data-lucide="id-card" class="w-4 h-4"></i>
@@ -3593,14 +3792,68 @@
       `;
     }
 
+    function buildCandidateSubjectsRowHtml(c) {
+      const enrolledList = SUBJECT_META.filter(s => c.subjects && c.subjects[s.key] && c.subjects[s.key] !== "None");
+      const isCp = isCheckpointLevel(c.examType);
+      const levelPillClass = isCp
+        ? "bg-teal-50 text-teal-900 border-teal-200"
+        : c.examType === "AS/A Level"
+          ? "bg-purple-50 text-purple-900 border-purple-200"
+          : "bg-indigo-50 text-indigo-900 border-indigo-200";
+
+      const badges = enrolledList.map(s => {
+        const hex = getSubjectHex(s.key);
+        const tierVal = c.subjects[s.key];
+        const tierTag = tierVal && tierVal !== "Taken" ? ` (${tierVal})` : "";
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold text-white" style="background-color:${hex}">
+          <span>${escapeHtml(s.key)}${escapeHtml(tierTag)}</span>
+          <button type="button" onclick="removeCandidateSubjectInline(${c._origIdx}, '${escapeHtml(s.key)}')" title="Remove subject" class="hover:text-amber-200 font-black leading-none">&times;</button>
+        </span>`;
+      }).join(" ");
+
+      const subjOptions = SUBJECT_META.map(s => `<option value="${escapeHtml(s.key)}">${escapeHtml(s.key)}</option>`).join("");
+      const tierOptions = isCp
+        ? `<option value="Taken">Taken</option>`
+        : `<option value="Extended">Extended</option><option value="Core">Core</option><option value="Taken">Taken</option>`;
+
+      return `
+        <tr class="hover:bg-slate-50 transition-colors text-xs">
+          <td class="py-2.5 px-3 font-mono font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(c.candNo)}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            <button type="button" onclick="openCandidateModal(${c._origIdx})" class="font-bold text-indigo-700 hover:underline text-left">${escapeHtml(c.name)}</button>
+          </td>
+          <td class="py-2.5 px-2.5 whitespace-nowrap">
+            <span class="inline-flex px-2 py-0.5 rounded-md border text-[11px] font-bold ${levelPillClass}">${escapeHtml(c.examType)}</span>
+          </td>
+          <td class="py-2.5 px-3"><div class="flex flex-wrap gap-1 min-w-[160px]">${badges || '<span class="text-slate-400">None</span>'}</div></td>
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <select id="inline-subj-sel-${c._origIdx}" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-bold text-slate-800">${subjOptions}</select>
+              <select id="inline-tier-sel-${c._origIdx}" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-bold text-slate-800">${tierOptions}</select>
+              <button type="button" onclick="assignCandidateSubjectInline(${c._origIdx})" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">+ Add</button>
+            </div>
+          </td>
+          <td class="py-2.5 px-2.5 text-center font-extrabold text-slate-900 whitespace-nowrap">${enrolledList.length}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap">
+            <button onclick="openCandidateModal(${c._origIdx})" title="Edit All Subjects" class="p-1.5 rounded-lg text-slate-700 hover:bg-slate-200">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+          </td>
+        </tr>
+      `;
+    }
+
     function renderCandidatesTable() {
       const qualTbody = document.getElementById("candidates-qual-tbody");
       const cpTbody = document.getElementById("candidates-cp-tbody");
+      const subjTbody = document.getElementById("candidates-subjects-tbody");
       const tfoot = document.getElementById("candidates-tfoot");
       if (!qualTbody || !cpTbody) return;
 
       const checkedLevels = Array.from(document.querySelectorAll(".cand-level-cb:checked")).map(cb => cb.value);
       const query = (document.getElementById("candidate-search")?.value || "").trim().toLowerCase();
+      const subjFilter = document.getElementById("cand-subj-filter")?.value || "";
+      const tierFilter = document.getElementById("cand-tier-filter")?.value || "";
 
       const filtered = state.candidates
         .map((c, idx) => ({ ...c, _origIdx: idx }))
@@ -3609,6 +3862,21 @@
           if (query) {
             const hay = `${c.candNo} ${c.name} ${c.uci || ""} ${c.nid || ""} ${c.uln || ""} ${c.prevCentreNo || ""} ${c.prevCandNo || ""}`.toLowerCase();
             if (!hay.includes(query)) return false;
+          }
+          if (_candSubtab === "subjects") {
+            if (subjFilter && !(c.subjects && c.subjects[subjFilter] && c.subjects[subjFilter] !== "None")) return false;
+            if (tierFilter) {
+              const isExamType = ["IGCSE", "AS/A Level", "Lower Secondary Checkpoint", "Primary Checkpoint"].includes(tierFilter);
+              if (isExamType) {
+                if (c.examType !== tierFilter) return false;
+              } else {
+                const subjs = c.subjects || {};
+                const matchTier = subjFilter
+                  ? subjs[subjFilter] === tierFilter
+                  : Object.values(subjs).some(v => v === tierFilter);
+                if (!matchTier) return false;
+              }
+            }
           }
           return true;
         });
@@ -3621,13 +3889,25 @@
       if (qualBadge) qualBadge.textContent = `${qualList.length} Candidates`;
       if (cpBadge) cpBadge.textContent = `${cpList.length} Candidates`;
 
-      qualTbody.innerHTML = qualList.length === 0
-        ? `<tr><td colspan="15" class="py-6 text-center text-slate-600 text-xs font-semibold">No IGCSE or AS/A Level candidates match the current filter.</td></tr>`
-        : qualList.map(buildCandidateRowHtml).join("");
+      if (_candSubtab === "subjects" && subjTbody) {
+        const subjPage = paginateItems("candSubjects", filtered);
+        subjTbody.innerHTML = filtered.length === 0
+          ? `<tr><td colspan="7" class="py-6 text-center text-slate-600 text-xs font-semibold">No candidates match the selected subject or level filter.</td></tr>`
+          : subjPage.slice.map(buildCandidateSubjectsRowHtml).join("");
+        renderPaginationBar("candSubjects", subjPage, "cand-subjects-pagination");
+      } else {
+        const qualPage = paginateItems("candQual", qualList);
+        qualTbody.innerHTML = qualList.length === 0
+          ? `<tr><td colspan="13" class="py-6 text-center text-slate-600 text-xs font-semibold">No IGCSE or AS/A Level candidates match the current filter.</td></tr>`
+          : qualPage.slice.map(buildCandidateRowHtml).join("");
+        renderPaginationBar("candQual", qualPage, "cand-qual-pagination");
 
-      cpTbody.innerHTML = cpList.length === 0
-        ? `<tr><td colspan="15" class="py-6 text-center text-slate-600 text-xs font-semibold">No Lower Secondary or Primary Checkpoint candidates yet. Click "+ Add Checkpoint" to register.</td></tr>`
-        : cpList.map(buildCandidateRowHtml).join("");
+        const cpPage = paginateItems("candCp", cpList);
+        cpTbody.innerHTML = cpList.length === 0
+          ? `<tr><td colspan="13" class="py-6 text-center text-slate-600 text-xs font-semibold">No Lower Secondary or Primary Checkpoint candidates yet. Click "+ Add Checkpoint" to register.</td></tr>`
+          : cpPage.slice.map(buildCandidateRowHtml).join("");
+        renderPaginationBar("candCp", cpPage, "cand-cp-pagination");
+      }
 
       if (tfoot) {
         tfoot.textContent = `Showing ${filtered.length} of ${state.candidates.length} total candidates (${qualList.length} IGCSE / AS-A Level • ${cpList.length} Checkpoint LS & Primary)`;
@@ -4208,10 +4488,12 @@
       const colSpan = isAdmin ? 10 : 9;
 
       if (tbody) {
+        const schedPage = paginateItems("schedule", list);
+        renderPaginationBar("schedule", schedPage, "schedule-pagination");
         if (list.length === 0) {
           tbody.innerHTML = `<tr><td colspan="${colSpan}" class="py-8 text-center text-slate-600 font-semibold">No exam papers match the selected filters.</td></tr>`;
         } else {
-          tbody.innerHTML = list.map(ex => {
+          tbody.innerHTML = schedPage.slice.map(ex => {
             const hex = getSubjectHex(ex.subjectKey);
             const candCount = countEligibleCandidatesForExam(ex);
             const shortDate = formatShortDayDate(ex.date, ex.dateLabel);
@@ -5354,6 +5636,9 @@
       const slots = state.speakingSlots || [];
       if (badge) badge.textContent = `${slots.length} Slots Scheduled`;
 
+      const indexedSlots = slots.map((s, idx) => ({ s, idx }));
+      const speakPage = paginateItems("speaking", indexedSlots);
+      renderPaginationBar("speaking", speakPage, "speaking-pagination");
       if (slots.length === 0) {
         container.innerHTML = `<div class="p-8 rounded-2xl border border-dashed border-slate-300 text-center text-xs text-slate-600 font-semibold">No speaking test slots scheduled yet. Click "Auto-Generate 1h Group Slots" or "+ Add Speaking Slot".</div>`;
         return;
@@ -5375,7 +5660,7 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-200 bg-white text-slate-900">
-              ${slots.map((s, idx) => `
+              ${speakPage.slice.map(({ s, idx }) => `
                 <tr>
                   <td class="py-2.5 px-3 font-bold">${escapeHtml(formatShortDayDate(s.date, s.date))} <span class="font-mono text-indigo-700">${escapeHtml(s.start)}–${escapeHtml(s.end)}</span></td>
                   <td class="py-2.5 px-3 font-extrabold">${escapeHtml(s.group)}</td>
@@ -5518,12 +5803,15 @@
       const list = state.dispatches || [];
       if (badge) badge.textContent = `${list.length} Shipments Logged`;
 
+      const indexedDispatch = list.map((d, idx) => ({ d, idx }));
+      const dispPage = paginateItems("dispatch", indexedDispatch);
+      renderPaginationBar("dispatch", dispPage, "dispatch-pagination");
       if (list.length === 0) {
         container.innerHTML = `<div class="p-8 rounded-2xl border border-dashed border-slate-300 text-center text-xs text-slate-600 font-semibold">No script dispatches logged yet. Click "+ Log Weekly Shipment" to record a courier parcel.</div>`;
         return;
       }
 
-      container.innerHTML = list.map((d, idx) => `
+      container.innerHTML = dispPage.slice.map(({ d, idx }) => `
         <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-4">
           <div class="space-y-1">
             <div class="flex items-center gap-2">
