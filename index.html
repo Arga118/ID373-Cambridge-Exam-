@@ -216,12 +216,7 @@
     }
 
     .id373-orb {
-      position: fixed;
-      border-radius: 9999px;
-      filter: blur(68px);
-      opacity: 0.42;
-      pointer-events: none;
-      animation: id373Float 12s ease-in-out infinite;
+      display: none;
     }
     .id373-orb-1 { width: 280px; height: 280px; background: #6366f1; top: -60px; left: -60px; }
     .id373-orb-2 { width: 240px; height: 240px; background: #10b981; bottom: -50px; right: -40px; animation-delay: -4s; }
@@ -234,9 +229,7 @@
 
     /* Glassmorphism Panels */
     .glass-panel {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(244, 247, 251, 0.76));
-      backdrop-filter: blur(22px) saturate(165%);
-      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(241, 245, 249, 0.94));
       border: 1px solid rgba(255, 255, 255, 0.85);
       box-shadow:
         0 24px 60px -18px rgba(15, 23, 42, 0.42),
@@ -246,16 +239,12 @@
 
     .glass-header {
       background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(49, 46, 129, 0.92), rgba(15, 23, 42, 0.95));
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
 
     .glass-pill {
       background: rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.22);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
@@ -354,7 +343,6 @@
       transform-style: preserve-3d;
       transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.2s ease;
-      will-change: transform;
       overflow: hidden;
     }
     .card-3d::after {
@@ -1410,7 +1398,7 @@
   </main>
 
   <!-- Modal: Calendar Exam Detail Pop-Up -->
-  <div id="calendar-exam-detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="calendar-exam-detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
       <div id="cal-detail-header" class="px-6 py-4 bg-indigo-600 text-white flex items-start justify-between gap-3">
         <div>
@@ -1440,7 +1428,7 @@
   </div>
 
   <!-- Modal: Add / Edit Exam Paper -->
-  <div id="add-exam-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="add-exam-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
@@ -1546,7 +1534,7 @@
   </div>
 
   <!-- Modal: Add Custom Holiday -->
-  <div id="custom-holiday-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="custom-holiday-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
       <div class="px-5 py-4 bg-rose-900 text-white flex items-center justify-between">
         <div>
@@ -1573,7 +1561,7 @@
   </div>
 
   <!-- Modal: Subject Color Customizer -->
-  <div id="color-customizer-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="color-customizer-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
@@ -1591,7 +1579,7 @@
   </div>
 
   <!-- Modal: Add / Edit Candidate -->
-  <div id="candidate-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="candidate-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
@@ -1721,7 +1709,7 @@
   </div>
 
   <!-- Modal: Candidate Detail Card -->
-  <div id="cand-detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="cand-detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -1743,7 +1731,7 @@
   </div>
 
   <!-- Modal: Import Candidates CSV -->
-  <div id="cand-csv-import-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="cand-csv-import-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-6xl w-full max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
@@ -1791,7 +1779,7 @@
   </div>
 
   <!-- Modal: Import Timetable CSV -->
-  <div id="csv-import-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="csv-import-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <h3 class="text-sm font-bold">Import Cambridge Exam Timetable CSV</h3>
@@ -1828,7 +1816,7 @@
   </div>
 
   <!-- Modal: Speaking Test Slot -->
-  <div id="speaking-slot-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="speaking-slot-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <h3 id="speaking-slot-modal-title" class="text-sm font-bold">Add Speaking Test Slot</h3>
@@ -1891,7 +1879,7 @@
   </div>
 
   <!-- Modal: Batch Speaking Generator -->
-  <div id="batch-speaking-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="batch-speaking-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full overflow-hidden">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <h3 class="text-sm font-bold">Auto-Generate ESL Speaking Groups</h3>
@@ -1931,7 +1919,7 @@
   </div>
 
   <!-- Modal: Dispatch Log -->
-  <div id="dispatch-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="dispatch-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full overflow-hidden">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <h3 id="dispatch-modal-title" class="text-sm font-bold">Log Weekly Script Dispatch</h3>
@@ -1970,7 +1958,7 @@
   </div>
 
   <!-- Modal: Guideline Category -->
-  <div id="guideline-category-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="guideline-category-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <h3 id="guide-cat-modal-title" class="text-sm font-bold">Add Guideline Category</h3>
@@ -1995,7 +1983,7 @@
   </div>
 
   <!-- Modal: Upload Guideline -->
-  <div id="guideline-upload-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="guideline-upload-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <h3 class="text-sm font-bold">Add Invigilator Guideline / Link</h3>
@@ -2027,7 +2015,7 @@
   </div>
 
   <!-- Modal: Authorized Users -->
-  <div id="authorized-users-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="authorized-users-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
@@ -2059,7 +2047,7 @@
   </div>
 
   <!-- Modal: New Exam Period -->
-  <div id="new-series-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="new-series-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <h3 class="text-sm font-bold">Create New Exam Period Workspace</h3>
@@ -2086,7 +2074,7 @@
   </div>
 
   <!-- Modal: Google Sheet Connection -->
-  <div id="sheets-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="sheets-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full overflow-hidden">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
@@ -2131,7 +2119,7 @@
   </div>
 
   <!-- ==================== IN-APP PRINT PREVIEW OVERLAY ==================== -->
-  <div id="gas-print-overlay" class="fixed inset-0 z-[100] hidden bg-slate-900/90 backdrop-blur-sm overflow-y-auto">
+  <div id="gas-print-overlay" class="fixed inset-0 z-[100] hidden bg-slate-900/90 overflow-y-auto">
     <div id="gas-print-toolbar" class="sticky top-0 z-50 bg-slate-950 text-white px-5 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 shadow-lg">
       <div class="flex items-center gap-3">
         <span class="px-2 py-1 rounded bg-indigo-600 font-extrabold text-xs">ID373</span>
@@ -2590,7 +2578,7 @@
       if (emailEl) emailEl.textContent = email || "unknown@gmail.com";
       if (box) box.classList.remove("hidden");
       showToast("Access Denied: Google account is not registered.", "error");
-      if (typeof lucide !== "undefined") lucide.createIcons();
+      scheduleLucideIcons();
     }
 
     function renderGoogleAccountChooser() {
@@ -2641,7 +2629,7 @@
           </div>
         </div>
       `).join("");
-      if (typeof lucide !== "undefined") lucide.createIcons();
+      scheduleLucideIcons();
     }
 
     function selectChooserGoogleAccount(idx) {
@@ -2655,7 +2643,7 @@
       if (!requireAdminAction("manage authorized users")) return;
       renderRegisteredAccountsDirectory();
       document.getElementById("authorized-users-modal")?.classList.remove("hidden");
-      if (typeof lucide !== "undefined") lucide.createIcons();
+      scheduleLucideIcons();
     }
 
     function closeAuthorizedUsersModal() {
@@ -2767,7 +2755,7 @@
       refreshSeriesUI();
       openPeriodPickerScreen();
       fetchGlobalSeriesList(false);
-      if (typeof lucide !== "undefined") lucide.createIcons();
+      scheduleLucideIcons();
     }
 
     function loadAuthConfig() {
@@ -3007,7 +2995,7 @@
       input.type = show ? "text" : "password";
       if (icon) {
         icon.setAttribute("data-lucide", show ? "eye-off" : "eye");
-        if (typeof lucide !== "undefined") lucide.createIcons();
+        scheduleLucideIcons();
       }
     }
 
@@ -3335,7 +3323,7 @@
           <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200 text-center">
             <div class="text-sm font-extrabold text-amber-900">No Connected Exam Periods</div>
           </div>`;
-        if (typeof lucide !== "undefined") lucide.createIcons();
+        scheduleLucideIcons();
         return;
       }
 
@@ -3362,7 +3350,7 @@
           </button>`;
       }).join("");
 
-      if (typeof lucide !== "undefined") lucide.createIcons();
+      scheduleLucideIcons();
     }
 
     function selectPeriodFromPicker(seriesId) {
@@ -3839,9 +3827,21 @@
       document.getElementById("sidebar")?.classList.toggle("-translate-x-full");
     }
 
+    let _activeTabName = "dashboard";
+    let _lucideRaf = null;
+    function scheduleLucideIcons() {
+      if (typeof lucide === "undefined") return;
+      if (_lucideRaf) return;
+      _lucideRaf = requestAnimationFrame(() => {
+        _lucideRaf = null;
+        try { lucide.createIcons(); } catch (e) {}
+      });
+    }
+
     function switchTab(tabName) {
       const isInvigilator = state.currentUser && state.currentUser.role === "INVIGILATOR";
       if (isInvigilator && !INVIGILATOR_ALLOWED_TABS.includes(tabName)) tabName = "schedule";
+      _activeTabName = tabName;
 
       document.querySelectorAll(".tab-section").forEach(sec => sec.classList.add("hidden"));
       document.getElementById(`tab-${tabName}`)?.classList.remove("hidden");
@@ -3884,22 +3884,23 @@
       if (tabName === "speaking") renderSpeakingSchedule();
       if (tabName === "dispatch") renderDispatchList();
       if (tabName === "guidelines") renderGuidelinesView();
-      if (typeof lucide !== "undefined") lucide.createIcons();
+      scheduleLucideIcons();
     }
 
     function refreshAllViews() {
       applyBrandLogos();
-      renderDashboard();
-      renderCandidatesTable();
-      renderScheduleView();
-      populateSessionDropdown(false);
-      renderSeatPlan();
-      renderNameCards();
-      renderCalendar();
-      renderSpeakingSchedule();
-      renderDispatchList();
-      renderGuidelinesView();
-      if (typeof lucide !== "undefined") lucide.createIcons();
+      const tab = _activeTabName || (isAdminUser() ? "dashboard" : "schedule");
+      if (tab === "dashboard") renderDashboard();
+      else if (tab === "candidates") renderCandidatesTable();
+      else if (tab === "schedule") renderScheduleView();
+      else if (tab === "seatplan") { populateSessionDropdown(false); renderSeatPlan(); }
+      else if (tab === "namecards") renderNameCards();
+      else if (tab === "calendar") renderCalendar();
+      else if (tab === "speaking") renderSpeakingSchedule();
+      else if (tab === "dispatch") renderDispatchList();
+      else if (tab === "guidelines") renderGuidelinesView();
+      else renderDashboard();
+      scheduleLucideIcons();
     }
 
     // ==================== DASHBOARD & COLORS ====================
@@ -4111,7 +4112,7 @@
       if (tfoot) {
         tfoot.textContent = `Showing ${filtered.length} of ${state.candidates.length} total candidates (${qualList.length} IGCSE / AS-A Level • ${cpList.length} Checkpoint LS & Primary)`;
       }
-      if (typeof lucide !== "undefined") lucide.createIcons();
+      scheduleLucideIcons();
     }
 
     function switchModalCandidateTrack(track, resetSlots = true) {
@@ -4209,7 +4210,7 @@
       }
 
       document.getElementById("candidate-modal")?.classList.remove("hidden");
-      if (typeof lucide !== "undefined") lucide.createIcons();
+      scheduleLucideIcons();
     }
 
     function closeCandidateModal() {
@@ -4279,7 +4280,7 @@
         </button>
       `;
       container.appendChild(row);
-      if (typeof lucide !== "undefined") lucide.createIcons();
+      scheduleLucideIcons();
     }
 
     function saveCandidateFromModal() {
@@ -4791,7 +4792,7 @@
           `;
         }).join("") || `<div class="py-8 text-center text-slate-600 text-xs">No papers to display.</div>`;
       }
-      if (typeof lucide !== "undefined") lucide.createIcons();
+      scheduleLucideIcons();
     }
 
     function toggleExamTake(idx, checked) {
@@ -5877,7 +5878,7 @@
           </table>
         </div>
       `;
-      if (typeof lucide !== "undefined") lucide.createIcons();
+      scheduleLucideIcons();
     }
 
     function openSpeakingSlotModal(idx) {
@@ -6116,7 +6117,7 @@
           </div>
         `;
       }).join("");
-      if (typeof lucide !== "undefined") lucide.createIcons();
+      scheduleLucideIcons();
     }
 
     function openGuidelineCategoryModal(idx) {
@@ -6228,7 +6229,7 @@
       document.getElementById("gas-print-sheet").innerHTML = htmlContent;
       setGasPrintOrientation(orientation);
       document.getElementById("gas-print-overlay")?.classList.remove("hidden");
-      if (typeof lucide !== "undefined") lucide.createIcons();
+      scheduleLucideIcons();
     }
 
     function closeGasPrintOverlay() {
@@ -6343,7 +6344,7 @@
       try { loadAuthConfig(); } catch (e) { console.error("loadAuthConfig error:", e); }
       try { refreshSeriesUI(); } catch (e) { console.error("refreshSeriesUI error:", e); }
       try { refreshAllViews(); } catch (e) { console.error("refreshAllViews error:", e); }
-      try { if (typeof lucide !== "undefined") lucide.createIcons(); } catch (e) {}
+      try { lucide.createIcons(); } catch (e) {}
     });
   </script>
   <script>
