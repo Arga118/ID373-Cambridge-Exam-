@@ -106,11 +106,97 @@ function apiSaveSeriesList(seriesList, authCtx) {
   return saveSeriesListInternal_(seriesList);
 }
 
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * Supports both:
+ *  - JSON REST API (?action=ping|getDefaultSheetId|getSeriesList|pull) for GitHub Pages
+ *  - HtmlService UI when opened directly without ?action=
+ */
 function doGet(e) {
+  const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action).trim() : "";
+  if (action) {
+    try {
+      if (action === "ping") {
+        return jsonResponse_({ ok: true, status: "connected", defaultSheetId: apiGetDefaultSheetId() });
+      }
+      if (action === "getDefaultSheetId") {
+        return jsonResponse_({ ok: true, sheetId: apiGetDefaultSheetId() });
+      }
+      if (action === "getSeriesList") {
+        return jsonResponse_({ ok: true, seriesList: apiGetSeriesList() });
+      }
+      if (action === "pull") {
+        const sheetId = String(e.parameter.sheetId || apiGetDefaultSheetId()).trim();
+        return jsonResponse_(apiPullAllPeriodData(sheetId, { role: "INVIGILATOR" }));
+      }
+      return jsonResponse_({ ok: false, message: "Unknown action: " + action });
+    } catch (err) {
+      return jsonResponse_({ ok: false, message: err && err.message ? err.message : String(err) });
+    }
+  }
+
   return HtmlService.createHtmlOutputFromFile("Index")
     .setTitle("Cambridge Exam Manager — Centre ID373")
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
     .addMetaTag("viewport", "width=device-width, initial-scale=1.0");
+}
+
+/**
+ * JSON POST API endpoint for GitHub Pages frontend.
+ * Expects Content-Type: text/plain;charset=utf-8 (avoids CORS preflight OPTIONS failure).
+ */
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
+    const body = JSON.parse(raw);
+    const action = String(body.action || "").trim();
+
+    if (action === "ping") {
+      return jsonResponse_({ ok: true, status: "connected", defaultSheetId: apiGetDefaultSheetId() });
+    }
+    if (action === "verifyAdminPassword") {
+      return jsonResponse_(apiVerifyAdminPassword(body.password));
+    }
+    if (action === "verifyTeacherLogin") {
+      return jsonResponse_(apiVerifyTeacherLogin(body.email, body.sheetId, body.password));
+    }
+    if (action === "getDefaultSheetId") {
+      return jsonResponse_({ ok: true, sheetId: apiGetDefaultSheetId() });
+    }
+    if (action === "setDefaultSheetId") {
+      return jsonResponse_({ ok: true, sheetId: apiSetDefaultSheetId(body.sheetId, body.authCtx) });
+    }
+    if (action === "getSeriesList") {
+      return jsonResponse_({ ok: true, seriesList: apiGetSeriesList() });
+    }
+    if (action === "saveSeriesList") {
+      return jsonResponse_({ ok: true, seriesList: apiSaveSeriesList(body.seriesList, body.authCtx) });
+    }
+    if (action === "pull") {
+      return jsonResponse_(apiPullAllPeriodData(body.sheetId, body.authCtx));
+    }
+    if (action === "push") {
+      const ok = apiPushAllPeriodData(body.sheetId, body.payload, body.authCtx);
+      return jsonResponse_({ ok: Boolean(ok) });
+    }
+    if (action === "syncTeachers") {
+      const ok = apiSyncTeachersSheet(body.sheetId, body.accounts, body.authCtx);
+      return jsonResponse_({ ok: Boolean(ok) });
+    }
+    if (action === "createSeries") {
+      const created = apiCreateSeriesSpreadsheet(body.seriesName, body.payload, body.authCtx);
+      return jsonResponse_(Object.assign({ ok: true }, created));
+    }
+
+    return jsonResponse_({ ok: false, message: "Unknown action: " + action });
+  } catch (err) {
+    return jsonResponse_({ ok: false, message: err && err.message ? err.message : String(err) });
+  }
 }
 
 function apiGetActiveUserEmail() {
@@ -521,13 +607,6 @@ function apiPullAllPeriodData(sheetId, authCtx) {
   };
 }
 
-/**
- * Backward-compatible alias for older callers.
- */
-function apiFetchAllPeriodData(sheetId, authCtx) {
-  return apiPullAllPeriodData(sheetId, authCtx);
-}
-
 function apiCreateSeriesSpreadsheet(seriesName, payload, authCtx) {
   const baseSs = SpreadsheetApp.openById(apiGetDefaultSheetId());
   requireAuthorizedUser_(baseSs, authCtx, true);
@@ -761,8 +840,16 @@ function apiPushAllPeriodData(sheetId, payload, authCtx) {
     if (Array.isArray(data.guidelineCategories)) cfgMap.guidelineCategories = JSON.stringify(data.guidelineCategories);
     if (data.subjectColors) cfgMap.subjectColors = JSON.stringify(data.subjectColors);
     if (data.customHolidays) cfgMap.customHolidays = JSON.stringify(data.customHolidays);
-    if (typeof data.schoolLogo === "string") cfgMap.schoolLogo = JSON.stringify(data.schoolLogo);
-    if (typeof data.cambridgeLogo === "string") cfgMap.cambridgeLogo = JSON.stringify(data.cambridgeLogo);
+    if (typeof data.schoolLogo === "string") {
+      const sVal = JSON.stringify(data.schoolLogo);
+      if (sVal.length > 49500) throw new Error("School logo exceeds Google Sheets 50,000-character cell limit. Please re-upload from the app.");
+      cfgMap.schoolLogo = sVal;
+    }
+    if (typeof data.cambridgeLogo === "string") {
+      const cVal = JSON.stringify(data.cambridgeLogo);
+      if (cVal.length > 49500) throw new Error("Cambridge logo exceeds Google Sheets 50,000-character cell limit. Please re-upload from the app.");
+      cfgMap.cambridgeLogo = cVal;
+    }
 
     const cfgRows = [["Key", "ValueJSON"]];
     Object.keys(cfgMap).forEach(function (k) {
@@ -975,7 +1062,13 @@ function normalizeTeacherHeaders_(ss) {
  * Automatically adds the Cambridge Exam Manager menu bar when the connected Google Sheet is opened.
  */
 function onOpen() {
-  const ui = SpreadsheetApp.getUi();
+  let ui;
+  try {
+    ui = SpreadsheetApp.getUi();
+  } catch (e) {
+    Logger.log("onOpen skipped (not bound to a spreadsheet UI): " + e.message);
+    return;
+  }
   ui.createMenu("🎓 Exam Manager ID373")
     .addItem("Open Web App", "menuOpenWebApp_")
     .addSeparator()
