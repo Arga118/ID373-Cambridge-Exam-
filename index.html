@@ -2864,7 +2864,58 @@
     function getVisibleSeriesForCurrentUser() {
       const all = Array.isArray(state.seriesList) ? state.seriesList : [];
       if (isAdminUser()) return all;
-      return all.filter(s => Boolean(s && s.sheetId && String(s.sheetId).trim()));
+      return all.filter(s => Boolean(s && !s.hidden && s.sheetId && String(s.sheetId).trim()));
+    }
+
+    let _pendingDeleteSeriesId = "";
+
+    function toggleHideExamSeries(seriesId) {
+      if (!requireAdminAction("hide or show a Google Sheet")) return;
+      const target = (state.seriesList || []).find(s => s.id === seriesId);
+      if (!target) return;
+      target.hidden = !target.hidden;
+      safeStorage.setItem("id373_series_list_v1", JSON.stringify(state.seriesList));
+      persistSeriesListToServer();
+      refreshSeriesUI();
+      if (window.ID373ReactUI && window.ID373ReactUI.refresh) window.ID373ReactUI.refresh();
+      showToast(`${target.name} is now ${target.hidden ? "hidden from Invigilators" : "visible to Invigilators"}.`, "success");
+    }
+
+    function requestDeleteExamSeries(seriesId) {
+      if (!requireAdminAction("delete a Google Sheet link")) return;
+      if ((state.seriesList || []).length <= 1) {
+        return showToast("At least one exam period must remain.", "error");
+      }
+      _pendingDeleteSeriesId = seriesId;
+      if (window.ID373ReactUI && window.ID373ReactUI.refresh) window.ID373ReactUI.refresh();
+    }
+
+    function cancelDeleteExamSeries() {
+      _pendingDeleteSeriesId = "";
+      if (window.ID373ReactUI && window.ID373ReactUI.refresh) window.ID373ReactUI.refresh();
+    }
+
+    function confirmDeleteExamSeries(seriesId) {
+      if (!requireAdminAction("delete a Google Sheet link")) return;
+      const list = state.seriesList || [];
+      if (list.length <= 1) {
+        return showToast("At least one exam period must remain.", "error");
+      }
+      const target = list.find(s => s.id === seriesId);
+      if (!target) return;
+      state.seriesList = list.filter(s => s.id !== seriesId);
+      _pendingDeleteSeriesId = "";
+      safeStorage.removeItem(`id373_period_data_${seriesId}`);
+      if (state.activeSeriesId === seriesId && state.seriesList.length > 0) {
+        state.activeSeriesId = state.seriesList[0].id;
+        safeStorage.setItem("id373_active_series_v1", state.activeSeriesId);
+        loadPeriodStateFromLocal(state.activeSeriesId);
+      }
+      safeStorage.setItem("id373_series_list_v1", JSON.stringify(state.seriesList));
+      persistSeriesListToServer();
+      refreshSeriesUI();
+      if (window.ID373ReactUI && window.ID373ReactUI.refresh) window.ID373ReactUI.refresh();
+      showToast(`Removed "${target.name}" from app (Google Drive file kept safe).`, "success");
     }
 
     function persistSeriesListToServer() {
@@ -2890,7 +2941,8 @@
           id: String(s.id || s.name.toUpperCase().replace(/[^A-Z0-9]+/g, "_")),
           name: String(s.name).trim(),
           sheetId: String(s.sheetId || "").trim(),
-          sheetUrl: String(s.sheetUrl || (s.sheetId ? `https://docs.google.com/spreadsheets/d/${s.sheetId}` : "")).trim()
+          sheetUrl: String(s.sheetUrl || (s.sheetId ? `https://docs.google.com/spreadsheets/d/${s.sheetId}` : "")).trim(),
+          hidden: Boolean(s.hidden)
         };
         byId[clean.id] = clean;
         merged.push(clean);
@@ -6320,7 +6372,7 @@
         const all = Array.isArray(state.seriesList) ? state.seriesList : [];
         const visible = admin
           ? all
-          : all.filter(function (s) { return Boolean(s && s.sheetId && String(s.sheetId).trim()); });
+          : all.filter(function (s) { return Boolean(s && !s.hidden && s.sheetId && String(s.sheetId).trim()); });
 
         if (visible.length === 0) {
           listEl.innerHTML = '<div class="p-6 rounded-2xl neo-inset text-center text-sm font-extrabold text-amber-800">No Connected Exam Periods</div>';
@@ -6339,20 +6391,35 @@
           const activeBadge = isCurrent
             ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold uppercase tracking-wide bg-indigo-600 text-white border-indigo-400/50">Active</span>'
             : '';
+          const hiddenBadge = s.hidden
+            ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold uppercase tracking-wide bg-slate-200 text-slate-700 border-slate-300">Hidden</span>'
+            : '';
+          const isConfirmingDelete = admin && _pendingDeleteSeriesId === s.id;
+          const adminActions = admin
+            ? (isConfirmingDelete
+                ? '<button type="button" onclick="event.stopPropagation(); confirmDeleteExamSeries(\'' + safeId + '\')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-rose-600 hover:bg-rose-700 text-white">Confirm Delete</button>' +
+                  '<button type="button" onclick="event.stopPropagation(); cancelDeleteExamSeries()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-slate-200 hover:bg-slate-300 text-slate-800">Cancel</button>'
+                : '<button type="button" onclick="event.stopPropagation(); toggleHideExamSeries(\'' + safeId + '\')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300">' + (s.hidden ? 'Show' : 'Hide') + '</button>' +
+                  '<button type="button" onclick="event.stopPropagation(); requestDeleteExamSeries(\'' + safeId + '\')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">Delete</button>')
+            : '';
 
           return (
-            '<button type="button" onclick="selectPeriodFromPicker(\'' + safeId + '\')" ' +
+            '<div onclick="selectPeriodFromPicker(\'' + safeId + '\')" ' +
               'class="card-3d w-full text-left p-4 rounded-2xl neo-surface border-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 cursor-pointer ' +
+              (s.hidden ? 'opacity-70 ' : '') +
               (isCurrent ? 'border-indigo-500' : 'border-white/90 hover:border-indigo-400') + '">' +
               '<div class="min-w-0 flex-1 space-y-1.5 relative z-10">' +
                 '<div class="flex items-center flex-wrap gap-2">' +
                   '<span class="text-sm sm:text-base font-black text-slate-900 break-words">' + safeName + '</span>' +
-                  sheetBadge + activeBadge +
+                  sheetBadge + activeBadge + hiddenBadge +
                 '</div>' +
                 (hasSheet ? '<div class="text-[11px] font-mono text-slate-500 break-all">' + escapeHtml(shortId) + '</div>' : '') +
               '</div>' +
-              '<span class="shrink-0 relative z-10 px-3.5 py-2 rounded-xl text-xs font-extrabold ' + (isCurrent ? 'neo-btn-primary' : 'neo-btn-dark') + '">Open →</span>' +
-            '</button>'
+              '<div class="shrink-0 relative z-10 flex flex-wrap items-center gap-1.5">' +
+                adminActions +
+                '<span class="px-3.5 py-2 rounded-xl text-xs font-extrabold ' + (isCurrent ? 'neo-btn-primary' : 'neo-btn-dark') + '">Open →</span>' +
+              '</div>' +
+            '</div>'
           );
         }).join("");
 
